@@ -2,6 +2,8 @@
 
 2026-11-08 implementation update: Chapter One's body discovery remains its endpoint. A new explicit continuation action starts Chapter Two in the rest room, where covering Daniel leads to a residential-lane slice. The full chapter is not complete. See [chapter-two-design.md](chapter-two-design.md) and [verification.md](verification.md); statements below describing the farewell as future work predate this slice.
 
+The farewell's cloth begins folded at the foot of the cot. Thomas bends toward it, guides the raised edge across Daniel, lets the folds fall over his outline and the mattress edge, then steps back. The six-second authored action and the shadow's changing response pause with gameplay. Its final drape persists on return/reload, while interruption reloads the folded pre-action state. This replaces the original expanding rectangular cover without changing story progression or save format.
+
 ## Narrative contract
 
 An abandoned city, an amnesiac protagonist, and a shadow that retains traces of their former self. The opening establishes familiarity and attachment. It does not establish guilt, explain the disappearance, or identify the person the protagonist previously wanted to save.

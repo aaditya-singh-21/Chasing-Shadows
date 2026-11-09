@@ -106,13 +106,13 @@ export class AppController {
       case 'death': {
         const copy = {
           trolley: 'The maintenance trolley caught you.',
-          flood: 'The rising water overtook you.',
+          flood: this.model.marks.has('flood') ? 'You fell into the flooded stairwell.' : 'The rising water overtook you.',
           unknown: 'You could not make it through.',
         };
         ui('death-reason').textContent = copy[event.value];
         ui('death-checkpoint').textContent =
           this.model.room === 'shelter-lower'
-            ? 'Restart at the dry lower-shelter entrance. Your memory of Daniel is safe.'
+            ? this.model.marks.has('flood') ? 'Restart on the dry upper stair landing. Your discoveries are safe.' : 'Restart at the dry lower-shelter entrance. Your memory of Daniel is safe.'
             : this.model.room === 'service-passage'
               ? 'Restart at the service-passage entrance, before the trolley moves.'
               : 'Restart from your last safe checkpoint.';

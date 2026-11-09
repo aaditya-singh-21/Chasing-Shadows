@@ -8,18 +8,18 @@ import { ContinuationView } from './ContinuationView.ts';
 
 export class RoomView {
   private continuation: ContinuationView;
-  private water: Phaser.GameObjects.Rectangle;
-  private trolley: Phaser.GameObjects.Container;
+  private water: Phaser.GameObjects.Rectangle | null = null;
+  private trolley: Phaser.GameObjects.Container | null = null;
   private veil: Phaser.GameObjects.Rectangle;
-  private daniel: Phaser.GameObjects.Sprite;
-  private memoryThomas: Phaser.GameObjects.Sprite;
-  private bag: Phaser.GameObjects.Container;
+  private daniel: Phaser.GameObjects.Sprite | null = null;
+  private memoryThomas: Phaser.GameObjects.Sprite | null = null;
+  private bag: Phaser.GameObjects.Container | null = null;
   private scene: Phaser.Scene;
   private model: ChapterModel;
   constructor(scene: Phaser.Scene, model: ChapterModel) {
-    createDanielRest(scene);
-    createDanielTexture(scene);
-    createEmployeeTexture(scene);
+    if (model.room === 'shelter-rest') createDanielRest(scene);
+    if (model.room === 'shelter-hall') createDanielTexture(scene);
+    if (model.room === 'workshop') createEmployeeTexture(scene);
     this.scene = scene;
     this.model = model;
     const room = ROOMS[model.room],
@@ -27,14 +27,16 @@ export class RoomView {
     scene.cameras.main.setBackgroundColor('#15292e');
     const rect = (x: number, y: number, w: number, h: number, c: number) =>
       scene.add.rectangle(x, y, w, h, c).setOrigin(0);
-    rect(0, f - 620, room.width, 620, 0x354743);
-    for (let x = 0; x < room.width; x += 220) {
-      rect(x, f - 600, 12, 600, 0x263b39);
-      rect(x + 24, f - 470, 158, 210, 0x203637);
-      rect(x + 28, f - 466, 150, 4, 0x788274);
+    if (model.room !== 'residential-lane') {
+      rect(0, f - 620, room.width, 620, 0x354743);
+      for (let x = 0; x < room.width; x += 220) {
+        rect(x, f - 600, 12, 600, 0x263b39);
+        rect(x + 24, f - 470, 158, 210, 0x203637);
+        rect(x + 28, f - 466, 150, 4, 0x788274);
+      }
+      rect(0, f, room.width, 90, 0x1d3030);
+      rect(0, f, room.width, 5, 0x979579);
     }
-    rect(0, f, room.width, 90, 0x1d3030);
-    rect(0, f, room.width, 5, 0x979579);
     const label = (x: number, y: number, text: string, size = 18) =>
       scene.add.text(x, y, text, {
         fontFamily: 'Georgia',
@@ -43,17 +45,23 @@ export class RoomView {
         lineSpacing: 8,
       });
 
-    for (const door of room.doors) {
-      const y = model.room === 'shelter-lower' && door.x > 1000 ? 880 : f;
-      rect(door.x - 38, y - 205, 76, 205, 0x102b30);
-      rect(door.x - 45, y - 212, 90, 8, 0x999174);
-      rect(door.x + 20, y - 100, 5, 24, 0xc8b47d);
-      label(
-        door.x - 65,
-        y - 250,
-        door.to === 'street' ? 'MERCER ST.' : door.to === 'shelter-rest' ? 'REST ROOM' : 'PASSAGE',
-        12,
-      );
+    if (model.room !== 'residential-lane') {
+      for (const door of room.doors) {
+        const y = model.room === 'shelter-lower' && door.x > 1000 ? 880 : f;
+        rect(door.x - 38, y - 205, 76, 205, 0x102b30);
+        rect(door.x - 45, y - 212, 90, 8, 0x999174);
+        rect(door.x + 20, y - 100, 5, 24, 0xc8b47d);
+        label(
+          door.x - 65,
+          y - 250,
+          door.to === 'street'
+            ? 'MERCER ST.'
+            : door.to === 'shelter-rest'
+              ? 'REST ROOM'
+              : 'PASSAGE',
+          12,
+        );
+      }
     }
     if (model.room === 'workshop') {
       scene.add.image(490, f - 240, 'employee-award').setDisplaySize(240, 252);
@@ -110,45 +118,50 @@ export class RoomView {
       rect(200, f - 390, 1700, 22, 0x6f8073);
       label(350, f - 450, 'DAMAGED MAIN · UPPER EXIT →', 18);
     }
-    this.trolley = scene.add
-      .container(80, f - 120, [
-        scene.add.rectangle(0, 0, 220, 240, 0x535a4a),
-        scene.add.rectangle(0, -80, 190, 60, 0x786f55),
-        scene.add.circle(-70, 110, 22, 0x101f22),
-        scene.add.circle(70, 110, 22, 0x101f22),
-      ])
-      .setDepth(18);
-    this.trolley.setVisible(model.room === 'service-passage');
-    this.water = rect(0, 1430, room.width, 600, 0x427775)
-      .setAlpha(0.85)
-      .setDepth(22)
-      .setVisible(model.room === 'shelter-lower');
-    this.daniel = scene.add
-      .sprite(950, f, 'daniel', POSE.idle)
-      .setOrigin(0.5, 164 / 176)
-      .setScale(1)
-      .setDepth(19);
-    this.memoryThomas = scene.add
-      .sprite(700, f, 'traveller', POSE.reach)
-      .setOrigin(0.5, 164 / 176)
-      .setDepth(20)
-      .setVisible(false);
-    this.daniel.setVisible(false);
-    this.bag = scene.add
-      .container(770, f - 45, [
-        scene.add.rectangle(0, 0, 44, 32, 0x706348),
-        scene.add.rectangle(0, -18, 18, 4, 0xb7a37c),
-        scene.add.rectangle(-12, 0, 3, 32, 0xaa9975),
-        scene.add.rectangle(12, 0, 3, 32, 0xaa9975),
-      ])
-      .setDepth(21)
-      .setVisible(false);
+    if (model.room === 'service-passage') {
+      this.trolley = scene.add
+        .container(80, f - 120, [
+          scene.add.rectangle(0, 0, 220, 240, 0x535a4a),
+          scene.add.rectangle(0, -80, 190, 60, 0x786f55),
+          scene.add.circle(-70, 110, 22, 0x101f22),
+          scene.add.circle(70, 110, 22, 0x101f22),
+        ])
+        .setDepth(18);
+    }
+    if (model.room === 'shelter-lower') {
+      this.water = rect(0, 1430, room.width, 600, 0x427775)
+        .setAlpha(0.85)
+        .setDepth(22)
+        .setVisible(model.room === 'shelter-lower');
+    }
+    if (model.room === 'shelter-hall') {
+      this.daniel = scene.add
+        .sprite(950, f, 'daniel', POSE.idle)
+        .setOrigin(0.5, 164 / 176)
+        .setScale(1)
+        .setDepth(19);
+      this.memoryThomas = scene.add
+        .sprite(700, f, 'traveller', POSE.reach)
+        .setOrigin(0.5, 164 / 176)
+        .setDepth(20)
+        .setVisible(false);
+      this.daniel.setVisible(false);
+      this.bag = scene.add
+        .container(770, f - 45, [
+          scene.add.rectangle(0, 0, 44, 32, 0x706348),
+          scene.add.rectangle(0, -18, 18, 4, 0xb7a37c),
+          scene.add.rectangle(-12, 0, 3, 32, 0xaa9975),
+          scene.add.rectangle(12, 0, 3, 32, 0xaa9975),
+        ])
+        .setDepth(21)
+        .setVisible(false);
+    }
     if (model.room === 'shelter-rest') {
       rect(835, f - 45, 280, 12, 0x535c55);
       rect(850, f - 33, 10, 33, 0x46564f);
       rect(1080, f - 33, 10, 33, 0x46564f);
       scene.add.image(980, f - 75, 'daniel-rest').setDepth(19);
-      this.daniel.setVisible(false);
+
       label(860, f - 290, 'REST ROOM · 02', 17);
     }
     this.veil = rect(0, 0, scene.scale.width, scene.scale.height, 0x000000)
@@ -160,15 +173,15 @@ export class RoomView {
   update(): void {
     this.continuation.update();
     const m = this.model;
-    this.trolley.x = m.marks.has('trolley') ? 2400 : m.trolleyX;
-    this.water.y = m.marks.has('flood') ? 930 : m.waterY;
-    this.water.setVisible(
+    if (this.trolley) this.trolley.x = m.marks.has('trolley') ? 2400 : m.trolleyX;
+    if (this.water) this.water.y = m.marks.has('flood') ? 930 : m.waterY;
+    this.water?.setVisible(
       m.room === 'shelter-lower' && (m.hazardTime > 2.5 || m.marks.has('flood')),
     );
     const memory = m.sequence === 'memory';
-    this.memoryThomas.setVisible(memory);
-    this.bag.setVisible(memory);
-    if (m.room === 'shelter-hall') {
+    this.memoryThomas?.setVisible(memory);
+    this.bag?.setVisible(memory);
+    if (m.room === 'shelter-hall' && this.daniel && this.memoryThomas && this.bag) {
       const t = m.sequenceTime;
       const fade = memory ? Math.min(1, t / 1.5, (18 - t) / 2) : 0;
       const walking = t > 12 && t < 16;

@@ -1,5 +1,7 @@
 # Chapter Two: approved direction
 
+Visual refinement, 2026-11-09: the implemented residential lane now has layered rooflines and haze, weathered residential facades, wet cobbles, a warm fixed wall lamp, household remnants and a detailed repaired bicycle in a recessed alcove. No. 14 is identified at the courtyard wall. This updates presentation only; the intended route beyond the lane remains unimplemented, and no new living occupant or story evidence is implied by the lighting/decorations.
+
 Implementation started 2026-11-08 at the user's request. The first slice includes the Chapter One continuation, Daniel's blanket farewell, the upper exit, and an explorable residential lane. The district detour, utility puzzle, escape, home, and Grace discoveries remain unimplemented. See [verification.md](verification.md) for evidence and [chapter-two-sequence.md](chapter-two-sequence.md) for the full intended sequence. References below to unimplemented direction describe the complete chapter, not the new first slice.
 
 Approved 2026-11-08. This document records narrative and exploration direction only. Chapter Two is not implemented, and this is not yet a build-ready playable-sequence plan. No chapter subtitle is selected.

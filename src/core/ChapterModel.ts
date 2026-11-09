@@ -1,7 +1,7 @@
 import { MEMORY_DURATION, MEMORY_BEATS } from '../data/memory.ts';
 import { OpeningModel } from './OpeningModel.ts';
 import type { DeathCause, Flag, Interaction, RoomId, SaveData } from './types.ts';
-import { ROOMS, floorAt } from '../data/rooms.ts';
+import { ROOMS, floorAt, FLOOD } from '../data/rooms.ts';
 import { validateSave } from '../systems/SaveStore.ts';
 import { ChapterTwo } from './ChapterTwo.ts';
 
@@ -17,10 +17,10 @@ export class ChapterModel extends OpeningModel {
     return Math.min(2400, 80 + Math.max(0, this.hazardTime - 2.5) * 210);
   }
   get waterY(): number {
-    return Math.max(930, 1430 - Math.max(0, this.hazardTime - 2.5) * 35);
+    return this.marks.has('flood') ? FLOOD.settledY : Math.max(FLOOD.settledY, 1430 - Math.max(0, this.hazardTime - 2.5) * 35);
   }
   get danger(): boolean {
-    return this.hazardTime >= 0;
+    return this.hazardTime >= 0 || (this.room === 'shelter-lower' && this.marks.has('flood'));
   }
   private raw(): SaveData {
     return {
@@ -66,6 +66,7 @@ export class ChapterModel extends OpeningModel {
   }
   override get interaction(): Interaction | null {
     if (this.sequence || this.paused || !this.started || !this.player.grounded) return null;
+    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY) return null;
     if (this.mode !== 'walk') return super.interaction;
     const x = this.player.x;
     const continuation = this.chapterTwo.interaction;
@@ -215,6 +216,7 @@ export class ChapterModel extends OpeningModel {
         this.mark('flood', 'Above the water. A rest room at the top.');
       } else if (this.hazardTime > 2.5 && this.waterY < this.player.y - 20) this.die('flood');
     }
+    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY) this.die('flood');
     if (
       this.room === 'shelter-rest' &&
       x > 820 &&
@@ -246,7 +248,7 @@ export class ChapterModel extends OpeningModel {
       'shelter-hall': this.marks.has('brother')
         ? 'Find a way through the lower shelter.'
         : 'Look at the photograph under the lamp.',
-      'shelter-lower': 'Take the rising steps. Stay above the water.',
+      'shelter-lower': this.marks.has('flood') ? 'The lower stairs are flooded. Stay on the dry landing or return to the rest room.' : 'Take the rising steps. Stay above the water.',
       'shelter-rest': this.marks.has('chapterComplete')
         ? 'Daniel. My brother.'
         : 'Approach the emergency cot.',

@@ -65,6 +65,8 @@ Preserve these interaction rules unless the requested design changes them:
 
 ## Architecture and file ownership
 
+For immutable generated artwork, use `src/art/StaticTexture.ts` so painting/upload happens once without CanvasTexture's unused full-image readback buffer. Keep room-only actors lazy and skyline references bounded at scene shutdown. See `docs/performance.md` and `scripts/performance-audit.html` for the 2026-11-09 allocation audit and repeatable browser checks; do not treat its pixel estimates as measured VRAM or FPS.
+
 | Location                                      | Responsibility                                                           |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | `src/main.ts`                                 | Boot Phaser, model, scene, and HTML interface                            |

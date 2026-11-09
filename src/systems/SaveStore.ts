@@ -1,4 +1,4 @@
-import { ROOMS, floorAt } from '../data/rooms.ts';
+import { ROOMS, floorAt, FLOOD } from '../data/rooms.ts';
 import type { RoomId } from '../core/types.ts';
 import { LAMP, OBSTACLES, SHUTTER, TRAM, WORLD, ACCESS, clamp } from '../data/opening.ts';
 import type { Flags, Flag, NoteId, SaveData } from '../core/types.ts';
@@ -128,6 +128,10 @@ export function validateSave(value: unknown): SaveData | null {
     if (room === 'shelter-lower' && !marks.includes('flood')) {
       position = 200;
       chapter.y = 1300;
+    }
+    if (room === 'shelter-lower' && marks.includes('flood') && floorAt(room, position) >= FLOOD.settledY) {
+      position = FLOOD.landingX;
+      chapter.y = floorAt(room, position);
     }
     if (room === 'shelter-rest' && !marks.includes('brother')) {
       chapter.room = 'shelter-hall';

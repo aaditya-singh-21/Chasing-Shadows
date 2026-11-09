@@ -23,6 +23,9 @@ Record future changes under **Unreleased** as part of the same work. Use Added, 
 
 ### Changed
 
+- 2026-11-09: Audited rendering allocations and removed unused generated-texture ImageData copies (about 66 MiB in the synthetic fixture), cropped transparent blanket padding while retaining all frames/detail, stopped stationary lamp retriangulation, bounded skyline references across room restarts, and removed covered/unrelated lane objects (45 → 6). Added a development-only repeatable allocation audit; see `docs/performance.md` for evidence and limits. Gameplay and saves are unchanged.
+- 2026-11-09: Repainted the residential lane toward No. 14 with layered distant rooftops, haze, worn plaster and brickwork, drainpipes, empty clothes pegs, a recessed cycle store, restrained amber light, wet cobbles and reflections, and a distinct courtyard wall/address plaque. Rebuilt the bicycle with a complete frame, spokes, mudguards, chain, pedals, saddle, repaired rack and attached Thomas tag. The route, discoveries and saves are unchanged; local artwork is cached in two reusable texture chunks.
+- 2026-11-08: Replaced the farewell's expanding solid rectangle with a folded, lifting blanket that unfurls over Daniel's outline and settles with shaded folds, a turned hem, and hanging fabric. Thomas bends and guides the cloth before stepping back. Frames are generated once and follow the existing pause-safe six-second sequence; completed saves display the same final drape without a save migration.
 - 2026-11-08: Recorded the user's satisfactory full Chapter One playthrough and playable-prototype completion, separately from remaining device, performance, pacing, and broader playtest acceptance.
 - Replaced automatic blackout/restart with a persistent YOU DIED screen, cause-specific messages, focused Try again button, and Return to title. Death freezes the encounter until the player chooses; retry restores the safe checkpoint without losing earlier discoveries.
 

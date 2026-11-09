@@ -101,6 +101,8 @@ npm run build
 
 See [CHANGELOG.md](CHANGELOG.md) for version history. Update its Unreleased section alongside future changes, then move entries into a dated version section when the next version is completed.
 
+See [docs/performance.md](docs/performance.md) for measured rendering/allocation costs and a browser audit that checks room cleanup, texture-cache stability and redundant lamp updates. The audit page is development-only and does not touch player saves.
+
 See [docs/story-and-world.md](docs/story-and-world.md) for story decisions and planned world expansion, `docs/opening-design.md` for the implemented interaction contract, `docs/architecture.md` for migration decisions, and `docs/verification.md` for evidence and limits.
 
 ### Chapter review refinements (2026-10-30)

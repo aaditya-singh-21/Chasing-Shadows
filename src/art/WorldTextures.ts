@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { EnvironmentArt } from './EnvironmentArt.ts';
 import { WORLD, SHUTTER } from '../data/opening.ts';
+import { createStaticTexture } from './StaticTexture.ts';
 
 export function makeTexture(
   scene: Phaser.Scene,
@@ -9,11 +10,7 @@ export function makeTexture(
   height: number,
   paint: (art: EnvironmentArt) => void,
 ): void {
-  if (scene.textures.exists(key)) return;
-  const texture = scene.textures.createCanvas(key, width, height);
-  if (!texture) throw new Error(`Could not create the ${key} texture.`);
-  paint(new EnvironmentArt(texture.context));
-  texture.refresh();
+  createStaticTexture(scene, key, width, height, (context) => paint(new EnvironmentArt(context)));
 }
 
 export function createWorldTextures(scene: Phaser.Scene): void {

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { Painter } from './Painter.ts';
+import { uploadStaticCanvas } from './StaticTexture.ts';
 
 export const CHARACTER = { width: 128, height: 176, footY: 164, frames: 24, columns: 8 } as const;
 export const POSE = {
@@ -35,7 +36,7 @@ export function createCharacterTexture(scene: Phaser.Scene): void {
     drawTraveller(art, frame);
     ctx.restore();
   }
-  const texture = scene.textures.addCanvas('traveller', canvas);
+  const texture = uploadStaticCanvas(scene, 'traveller', canvas);
   if (!texture) throw new Error('Could not create the traveller sprite sheet.');
   scene.textures.addSpriteSheet('traveller', texture, {
     frameWidth: CHARACTER.width,
@@ -248,7 +249,7 @@ export function createDanielTexture(scene: Phaser.Scene): void {
     drawTraveller(a, frame, true);
     ctx.restore();
   }
-  const texture = scene.textures.addCanvas('daniel', canvas);
+  const texture = uploadStaticCanvas(scene, 'daniel', canvas);
   if (!texture) throw new Error('Daniel texture unavailable');
   scene.textures.addSpriteSheet('daniel', texture, { frameWidth: 128, frameHeight: 176 });
 }

@@ -37,6 +37,7 @@ export class OpeningScene extends Phaser.Scene {
   private ready = false;
   private snapCamera = true;
   private lookAhead = 110;
+  private beamX = NaN;
   onFrame: () => void = () => {};
   onReady: () => void = () => {};
 
@@ -47,10 +48,18 @@ export class OpeningScene extends Phaser.Scene {
 
   create(): void {
     this.interior = null;
+    this.skylines.length = 0;
+    this.ready = false;
+    this.beamX = NaN;
     const offRoom = this.model.events.on((event) => {
       if (event.type === 'room') this.scene.restart();
     });
     this.events.once('shutdown', offRoom);
+    this.events.once('shutdown', () => {
+      this.skylines.length = 0;
+      this.interior = null;
+      this.ready = false;
+    });
     if (this.model.room !== 'street') {
       this.createInterior();
       return;
@@ -222,13 +231,9 @@ export class OpeningScene extends Phaser.Scene {
     }
     if (active) m.update(dt);
     if (m.room !== roomId) return;
-    this.traveller.setVisible(m.sequence !== 'memory');
+    this.traveller.setVisible(m.sequence !== 'memory' && m.sequence !== 'farewell');
     this.silhouette.setVisible(m.sequence !== 'memory');
     this.silhouette.present(m);
-    if (m.sequence === 'farewell') {
-      this.traveller.anims.stop();
-      this.traveller.setFrame(CHAPTER_POSE.reach);
-    }
     if (m.sequence === 'ending') {
       this.traveller.anims.stop();
       this.traveller.setFrame(CHAPTER_POSE.reach).setScale(1, 0.7);
@@ -395,7 +400,10 @@ export class OpeningScene extends Phaser.Scene {
     this.beam.setVisible(m.lamp.on);
     this.glow.setPosition(m.lamp.x + 30, 587).setVisible(m.lamp.on);
     // Updating the polygon changes the projection without redrawing any environment textures.
-    this.beam.setTo([m.lamp.x + 25, 574, 2870, 330, 2870, 700, m.lamp.x + 25, 606]);
+    if (this.beamX !== m.lamp.x) {
+      this.beamX = m.lamp.x;
+      this.beam.setTo([m.lamp.x + 25, 574, 2870, 330, 2870, 700, m.lamp.x + 25, 606]);
+    }
     this.targetGlow.setVisible(
       m.mode === 'lamp' && m.lamp.on && m.lamp.distance(m.player.x) < LAMP.tolerance,
     );

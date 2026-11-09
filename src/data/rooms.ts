@@ -77,6 +77,7 @@ export const ROOMS: Record<RoomId, Room> = {
     floor: 700,
     title: 'Station shelter · rest room',
     doors: [
+      { x: 100, to: 'shelter-lower', spawn: 1660, label: 'Return to stair landing' },
       {
         x: 1370,
         to: 'residential-lane',
@@ -107,6 +108,7 @@ export const LOWER_STEPS = Array.from({ length: 7 }, (_, i) => ({
   top: 1300 - (i + 1) * 60,
 }));
 export const SERVICE_OBSTACLES = [1100, 1770] as const;
+export const FLOOD = { settledY: 930, landingX: 1660 } as const;
 export function floorAt(room: RoomId, x: number): number {
   let floor = ROOMS[room].floor;
   if (room === 'shelter-lower')

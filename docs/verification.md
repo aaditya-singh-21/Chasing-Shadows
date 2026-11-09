@@ -1,3 +1,23 @@
+# Rendering allocation audit — 2026-11-09
+
+Fresh source inspection and an isolated in-app Chromium diagnostic fixture identified redundant CanvasTexture ImageData buffers, growing retained skyline references, covered/unrelated lane objects and stationary lamp polygon triangulation. Implemented focused allocation/work reductions, retaining existing uncommitted art and documentation changes. Gameplay rules, physics tuning, save contracts and art detail/frame count are unchanged.
+
+The before/after fixture measured retained generated-texture readbacks at 66.02 MiB → 0, registered source pixel area at 66.03 → 62.27 MiB in RGBA8 terms, lane display-list objects at 45 → 6, and skyline references after six returns at 21 → a stable 3. Stationary beam rebuilds changed from every update to one initial rebuild; a subsequent 500 ms sample recorded 60 active updates and zero rebuilds. A deliberate lamp position change rebuilt exactly once. The committed development-only `scripts/performance-audit.html` passed room-specific actor, texture-cache stability and work-count assertions. See [performance.md](performance.md) for methodology and limitations; these are not total RAM/VRAM measurements or FPS gains. Sampled scene-update CPU timing was unchanged at available timer resolution.
+
+All 46 pure regression tests, strict TypeScript, formatting, production build and bundle checks pass; runtime JavaScript is about 380.9 KiB gzip estimate. Actual-input production checks on isolated port 4174 covered Continue into the lane, walking back to the rest room, the cropped blanket's final drape, pause/resume and saved-state reload. The production tab's captured warning/error list was empty. Allocation fixture cycles also instantiated all authored room actors; they are not a fresh full gameplay playthrough. No player save on port 4173 was touched. GPU/device memory, low-end frame pacing, cold startup, long-session heap profiling, and other browsers remain unverified.
+
+# Residential lane illustration — 2026-11-09
+
+Replaced the flat lane illustration with locally generated, cached rooftop/facade/paving artwork and a complete bicycle illustration. Existing uncommitted farewell changes were preserved. Gameplay geometry, interactions, discoveries, save format and settings are unchanged. Fresh strict types, all 46 regression tests, formatting, production build and the 500 KiB bundle budget pass. Runtime JavaScript is approximately 380.7 KiB gzip estimate; this is not a load-time or memory benchmark. No new tests were added for static artwork.
+
+Targeted production-preview checks used actual input and an existing synthetic checkpoint on isolated port 4174 in in-app Chromium. Checked the shelter-to-lane transition, bicycle discovery, walking to the No. 14 interaction, pause/resume and save/reload. Inspected the default 1280 × 720 view, cycle alcove at 390 × 844, and lane framing at 854 × 390; temporary viewport overrides were reset. The final captured warning/error list was empty. Port 4173 and the user's save were untouched. Physical phones, other browsers, target-device performance/GPU memory, and human acceptance of the revised atmosphere remain unverified.
+
+# Farewell cloth refinement — 2026-11-08
+
+Replaced the growing rectangle with pre-painted fabric frames and a staged Thomas presentation. Fresh strict TypeScript, all 46 regression tests, formatting, production build and bundle checks pass. The runtime bundle is approximately 377.9 KiB gzip estimate. No gameplay/save contract or six-second timeline changed; existing tests cover pause and safe interrupted/completed snapshots. No new tests were added for reversible artwork.
+
+Targeted in-app Chromium checks at 1280 × 720 used synthetic checkpoints on isolated ports 4174 (production preview) and 4175 (development). Inspected folded start, Thomas's approach, raised leading edge mid-pull, settled body-shaped drape, pause mid-action, interrupted reload back to folded cloth, and completed reload retaining the final cover. The production tab's captured warning/error list was empty. The user's port-4173 save was untouched. This is agent visual review, not renewed human acceptance; physical phones, other browsers, GPU memory and the revised motion under device performance constraints remain unverified.
+
 # Chapter Two first continuation slice — 2026-11-08
 
 Implemented the explicit handoff from completed Chapter One saves, the six-second blanket farewell and changing shadow response, a reversible upper shelter exit, residential-lane prototype art and optional discovery, and a clearly labelled development boundary. This is the start of Chapter Two, not a completed chapter. The district detour, puzzle, escape, home, and Grace discoveries remain unimplemented.
