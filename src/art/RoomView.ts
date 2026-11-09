@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 import type { ChapterModel } from '../core/ChapterModel.ts';
-import { ROOMS, LOWER_STEPS, SERVICE_OBSTACLES } from '../data/rooms.ts';
+import { ROOMS, LOWER_STEPS } from '../data/rooms.ts';
 import { createDanielRest, createEmployeeTexture } from './ChapterDetails.ts';
 import { createDanielTexture } from './CharacterArt.ts';
 import { POSE } from './CharacterArt.ts';
 import { ContinuationView } from './ContinuationView.ts';
+import { createRestRoomArt } from './RestRoomArt.ts';
+import { ServicePassageView } from './ServicePassageView.ts';
 
 export class RoomView {
   private continuation: ContinuationView;
+  private servicePassage: ServicePassageView | null = null;
   private water: Phaser.GameObjects.Rectangle | null = null;
-  private trolley: Phaser.GameObjects.Container | null = null;
   private veil: Phaser.GameObjects.Rectangle;
   private daniel: Phaser.GameObjects.Sprite | null = null;
   private memoryThomas: Phaser.GameObjects.Sprite | null = null;
@@ -27,7 +29,11 @@ export class RoomView {
     scene.cameras.main.setBackgroundColor('#15292e');
     const rect = (x: number, y: number, w: number, h: number, c: number) =>
       scene.add.rectangle(x, y, w, h, c).setOrigin(0);
-    if (model.room !== 'residential-lane') {
+    if (
+      model.room !== 'residential-lane' &&
+      model.room !== 'shelter-rest' &&
+      model.room !== 'service-passage'
+    ) {
       rect(0, f - 620, room.width, 620, 0x354743);
       for (let x = 0; x < room.width; x += 220) {
         rect(x, f - 600, 12, 600, 0x263b39);
@@ -45,7 +51,11 @@ export class RoomView {
         lineSpacing: 8,
       });
 
-    if (model.room !== 'residential-lane') {
+    if (
+      model.room !== 'residential-lane' &&
+      model.room !== 'shelter-rest' &&
+      model.room !== 'service-passage'
+    ) {
       for (const door of room.doors) {
         const y = model.room === 'shelter-lower' && door.x > 1000 ? 880 : f;
         rect(door.x - 38, y - 205, 76, 205, 0x102b30);
@@ -101,15 +111,7 @@ export class RoomView {
       rect(690, f - 130, 70, 12, 0x9c9b7b);
       label(710, f - 190, 'T / 07', 16);
     }
-    if (model.room === 'service-passage') {
-      for (const x of SERVICE_OBSTACLES) {
-        rect(x - 35, f - 40, 70, 40, 0x80775b);
-        rect(x - 35, f - 40, 70, 3, 0xc2af7f);
-      }
-      rect(0, f - 15, 2440, 5, 0xa49a7a);
-      rect(2420, f - 80, 25, 80, 0x9e8b60);
-      label(2480, f - 320, 'SHELTER →', 20);
-    }
+
     if (model.room === 'shelter-lower') {
       for (const { left, top } of LOWER_STEPS) {
         rect(left, top, room.width - left, 1300 - top, 0x53645c);
@@ -119,14 +121,7 @@ export class RoomView {
       label(350, f - 450, 'DAMAGED MAIN · UPPER EXIT →', 18);
     }
     if (model.room === 'service-passage') {
-      this.trolley = scene.add
-        .container(80, f - 120, [
-          scene.add.rectangle(0, 0, 220, 240, 0x535a4a),
-          scene.add.rectangle(0, -80, 190, 60, 0x786f55),
-          scene.add.circle(-70, 110, 22, 0x101f22),
-          scene.add.circle(70, 110, 22, 0x101f22),
-        ])
-        .setDepth(18);
+      this.servicePassage = new ServicePassageView(scene);
     }
     if (model.room === 'shelter-lower') {
       this.water = rect(0, 1430, room.width, 600, 0x427775)
@@ -157,12 +152,8 @@ export class RoomView {
         .setVisible(false);
     }
     if (model.room === 'shelter-rest') {
-      rect(835, f - 45, 280, 12, 0x535c55);
-      rect(850, f - 33, 10, 33, 0x46564f);
-      rect(1080, f - 33, 10, 33, 0x46564f);
+      createRestRoomArt(scene);
       scene.add.image(980, f - 75, 'daniel-rest').setDepth(19);
-
-      label(860, f - 290, 'REST ROOM · 02', 17);
     }
     this.veil = rect(0, 0, scene.scale.width, scene.scale.height, 0x000000)
       .setScrollFactor(0)
@@ -173,8 +164,8 @@ export class RoomView {
   update(): void {
     this.continuation.update();
     const m = this.model;
-    if (this.trolley) this.trolley.x = m.marks.has('trolley') ? 2400 : m.trolleyX;
-    if (this.water) this.water.y = m.marks.has('flood') ? 930 : m.waterY;
+    this.servicePassage?.update(m);
+    if (this.water) this.water.y = m.waterY;
     this.water?.setVisible(
       m.room === 'shelter-lower' && (m.hazardTime > 2.5 || m.marks.has('flood')),
     );

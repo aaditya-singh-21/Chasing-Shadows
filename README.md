@@ -52,6 +52,8 @@ Touch controls provide movement, jump, and interaction. Desktop/landscape remain
 
 ## Chapter One
 
+The shelter service passage now shows a detailed maintenance trolley, a recessed track and two cable guards to jump. Watch the brake warning, run right, and reach the shelter beyond the arrestor. The trolley accelerates and coasts into the stopping bed instead of jumping to its parked position when you escape. Pause freezes the encounter; completed checkpoints remain compatible.
+
 Escape Tram 07, operate the station shutter, explore the courtyard and maintenance workshop, recover Thomas’s name, escape an unstable service trolley, recall Daniel in the shelter hall, climb above rising water, and find Daniel in the upper rest room. The photograph is a mid-chapter discovery. Doorways use E or the interaction button; release movement after entering a room, then choose your direction. Death opens a YOU DIED screen. Choose Try again to restore the safe encounter checkpoint, or Return to title to leave.
 
 Refinements in v0.2:
@@ -66,6 +68,8 @@ Refinements in v0.2:
 Chapter One is complete as a playable prototype. The user reported completing a full playthrough and finding it satisfactory on 2026-11-08. Final art, target-device performance, and the original 10–15 minute pacing target remain unverified.
 
 ## Chapter Two direction
+
+Daniel's rest room now has a left-side stair door as well as the farewell-gated upper exit. Use E to return to the dry landing. The lower stairs remain flooded: touching that water opens YOU DIED, and Try again restores the upper landing with discoveries intact. Existing saves remain compatible.
 
 The approved continuation follows Thomas from Daniel's loss toward his family home in a damaged residential district. It develops Grace's personality and their relationship, ending with recognition that she is his fiancée and evidence suggesting she survived the initial disaster and left the neighbourhood. Her current whereabouts and fate remain unknown to Thomas; neither parent's death is confirmed in this chapter.
 

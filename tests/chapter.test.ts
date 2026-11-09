@@ -8,7 +8,7 @@ import {
   CHAPTER_KEY,
   CAMPAIGN_KEY,
 } from '../src/systems/SaveStore.ts';
-import { ROOMS } from '../src/data/rooms.ts';
+import { ROOMS, FLOOD, floorAt } from '../src/data/rooms.ts';
 function tick(m: ChapterModel, n: number) {
   for (let t = 0; t < n; t += 0.025) m.update(0.025);
 }
@@ -174,6 +174,10 @@ test('every authored doorway reaches its matching safe destination', () => {
   for (const [id, r] of Object.entries(ROOMS))
     for (const d of r.doors) {
       m.travel(id as keyof typeof ROOMS, d.x);
+      if (id === 'shelter-lower' && floorAt('shelter-lower', d.x) >= FLOOD.settledY) {
+        assert.equal(m.interaction, null);
+        continue;
+      }
       m.interact();
       assert.equal(m.room, d.to);
       assert.equal(m.player.x, d.spawn);

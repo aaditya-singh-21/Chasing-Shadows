@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { createEmployeeTexture } from '../art/ChapterDetails.ts';
-import { ROOMS, LOWER_STEPS, SERVICE_OBSTACLES } from '../data/rooms.ts';
+import { ROOMS, LOWER_STEPS, SERVICE_OBSTACLES, TROLLEY } from '../data/rooms.ts';
 import { RoomView } from '../art/RoomView.ts';
 import { POSE as CHAPTER_POSE } from '../art/CharacterArt.ts';
 import type { ChapterModel as OpeningModel } from '../core/ChapterModel.ts';
@@ -177,6 +177,7 @@ export class OpeningScene extends Phaser.Scene {
     this.onReady();
   }
   private createInterior(): void {
+    this.snapCamera = true;
     this.cameras.main.setOrigin(0, 0);
     const r = ROOMS[this.model.room];
     createCharacterTexture(this);
@@ -254,11 +255,18 @@ export class OpeningScene extends Phaser.Scene {
     c.setZoom(zoom);
     const w = this.scale.width / zoom,
       h = this.scale.height / zoom;
-    c.scrollX = clamp(
-      (m.sequence === 'memory' ? 800 : this.traveller.x) - w * 0.42,
+    const showBrake =
+      roomId === 'service-passage' && m.hazardTime >= 0 && m.hazardTime < TROLLEY.warningSeconds;
+    const desiredX = clamp(
+      (m.sequence === 'memory' ? 800 : this.traveller.x - (showBrake ? 100 : 0)) - w * 0.42,
       0,
       Math.max(0, r.width - w),
     );
+    c.scrollX =
+      roomId === 'service-passage' && !this.snapCamera
+        ? c.scrollX + (desiredX - c.scrollX) * (1 - Math.exp(-dt * (m.reducedMotion ? 18 : 6)))
+        : desiredX;
+    this.snapCamera = false;
     c.scrollY = this.traveller.y - h * 0.72;
     this.interior?.update();
     this.onFrame();

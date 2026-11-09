@@ -106,15 +106,21 @@ export class AppController {
       case 'death': {
         const copy = {
           trolley: 'The maintenance trolley caught you.',
-          flood: this.model.marks.has('flood') ? 'You fell into the flooded stairwell.' : 'The rising water overtook you.',
+          flood: this.model.marks.has('flood')
+            ? 'You fell into the flooded stairwell.'
+            : 'The rising water overtook you.',
           unknown: 'You could not make it through.',
         };
         ui('death-reason').textContent = copy[event.value];
         ui('death-checkpoint').textContent =
           this.model.room === 'shelter-lower'
-            ? this.model.marks.has('flood') ? 'Restart on the dry upper stair landing. Your discoveries are safe.' : 'Restart at the dry lower-shelter entrance. Your memory of Daniel is safe.'
+            ? this.model.marks.has('flood')
+              ? 'Restart on the dry upper stair landing. Your discoveries are safe.'
+              : 'Restart at the dry lower-shelter entrance. Your memory of Daniel is safe.'
             : this.model.room === 'service-passage'
-              ? 'Restart at the service-passage entrance, before the trolley moves.'
+              ? this.model.marks.has('trolley')
+                ? 'Restart beyond the rail buffer. Your discoveries are safe.'
+                : 'Restart at the service-passage entrance, before the trolley moves.'
               : 'Restart from your last safe checkpoint.';
         this.save(this.model.snapshot(), false);
         this.openDialog('death-dialog');
@@ -225,7 +231,8 @@ export class AppController {
         'Thomas · Maintenance. Employee of the Month. The portrait has my face and scarf. I know my name.',
       brother:
         'Daniel is my younger brother. I remember mending his bag while he insisted he could carry it.',
-      trolley: 'The damaged trolley stopped at the buffer. I reached the shelter.',
+      trolley:
+        'I reached the safe side of the track. The arrestor stands between the trolley and the shelter.',
       flood: 'The lower shelter flooded. I reached the upper landing.',
       chapterComplete: 'I found Daniel in the rest room. My brother is dead.',
       courtyard: 'A repaired water pump. The same mark as the workshop tools.',

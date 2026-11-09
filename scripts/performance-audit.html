@@ -31,6 +31,7 @@
     import { ChapterModel } from '../src/core/ChapterModel.ts';
     import { OpeningScene } from '../src/scenes/OpeningScene.ts';
     import { MOVEMENT } from '../src/data/opening.ts';
+    import { FLOOD } from '../src/data/rooms.ts';
     const model = new ChapterModel();
     model.start();
     Object.keys(model.flags).forEach((key) => (model.flags[key] = true));
@@ -110,6 +111,8 @@
       run.disabled = true;
       try {
         const errors = [];
+        let restObjects = 0,
+          serviceObjects = 0;
         for (const room of [
           'workshop',
           'service-passage',
@@ -119,10 +122,12 @@
           'residential-lane',
           'courtyard',
         ]) {
-          await travel(room);
+          await travel(room, room === 'shelter-lower' ? FLOOD.landingX : 180);
+          if (room === 'shelter-rest') restObjects = scene.children.length;
+          if (room === 'service-passage') serviceObjects = scene.children.length;
           if (!!scene.interior.water !== (room === 'shelter-lower'))
             errors.push(`Water allocation: ${room}`);
-          if (!!scene.interior.trolley !== (room === 'service-passage'))
+          if (!!scene.interior.servicePassage !== (room === 'service-passage'))
             errors.push(`Trolley allocation: ${room}`);
           if (!!scene.interior.daniel !== (room === 'shelter-hall'))
             errors.push(`Memory allocation: ${room}`);
@@ -153,6 +158,9 @@
         const laneObjects = scene.children.length;
         const current = textures();
         if (laneObjects > 6) errors.push('Lane allocates covered/unrelated objects');
+        if (restObjects > 9) errors.push('Rest room allocates covered/unrelated objects');
+        // Includes the two physical cable-guard collision zones as well as presentation.
+        if (serviceObjects > 27) errors.push('Service passage allocates covered/unrelated objects');
         if (current.retainedReadbackBytes !== 0)
           errors.push('Unused CPU texture readbacks retained');
         if (current.sources !== warmed.sources || current.pixels !== warmed.pixels)
@@ -164,6 +172,8 @@
             idle,
             skylineReferencesAfterEachReturn: skylines,
             laneObjects,
+            restObjects,
+            serviceObjects,
             ...current,
           },
           null,

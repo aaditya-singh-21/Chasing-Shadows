@@ -129,7 +129,11 @@ export function validateSave(value: unknown): SaveData | null {
       position = 200;
       chapter.y = 1300;
     }
-    if (room === 'shelter-lower' && marks.includes('flood') && floorAt(room, position) >= FLOOD.settledY) {
+    if (
+      room === 'shelter-lower' &&
+      marks.includes('flood') &&
+      floorAt(room, position) >= FLOOD.settledY
+    ) {
       position = FLOOD.landingX;
       chapter.y = floorAt(room, position);
     }

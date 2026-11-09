@@ -1,7 +1,8 @@
 import { MEMORY_DURATION, MEMORY_BEATS } from '../data/memory.ts';
 import { OpeningModel } from './OpeningModel.ts';
 import type { DeathCause, Flag, Interaction, RoomId, SaveData } from './types.ts';
-import { ROOMS, floorAt, FLOOD } from '../data/rooms.ts';
+import { ROOMS, floorAt, FLOOD, TROLLEY } from '../data/rooms.ts';
+import { trolleyPosition } from '../systems/TrolleyRun.ts';
 import { validateSave } from '../systems/SaveStore.ts';
 import { ChapterTwo } from './ChapterTwo.ts';
 
@@ -13,14 +14,22 @@ export class ChapterModel extends OpeningModel {
   sequenceTime = 0;
   sequence: 'memory' | 'ending' | 'death' | 'farewell' | null = null;
   private safe: SaveData | null = null;
+  private trolleyCoastTime = -1;
   get trolleyX(): number {
-    return Math.min(2400, 80 + Math.max(0, this.hazardTime - 2.5) * 210);
+    if (this.marks.has('trolley') && this.trolleyCoastTime < 0) return TROLLEY.stopX;
+    return trolleyPosition(this.trolleyCoastTime >= 0 ? this.trolleyCoastTime : this.hazardTime);
   }
   get waterY(): number {
-    return this.marks.has('flood') ? FLOOD.settledY : Math.max(FLOOD.settledY, 1430 - Math.max(0, this.hazardTime - 2.5) * 35);
+    return this.marks.has('flood')
+      ? FLOOD.settledY
+      : Math.max(FLOOD.settledY, 1430 - Math.max(0, this.hazardTime - 2.5) * 35);
   }
   get danger(): boolean {
-    return this.hazardTime >= 0 || (this.room === 'shelter-lower' && this.marks.has('flood'));
+    return (
+      this.hazardTime >= 0 ||
+      this.trolleyCoastTime >= 0 ||
+      (this.room === 'shelter-lower' && this.marks.has('flood'))
+    );
   }
   private raw(): SaveData {
     return {
@@ -41,6 +50,7 @@ export class ChapterModel extends OpeningModel {
     this.room = save?.chapter?.room ?? 'street';
     this.marks = new Set(save?.chapter?.marks ?? []);
     this.hazardTime = -1;
+    this.trolleyCoastTime = -1;
     this.sequence = null;
     this.sequenceTime = 0;
     super.start(save);
@@ -49,11 +59,14 @@ export class ChapterModel extends OpeningModel {
     this.events.emit({ type: 'room' });
   }
   travel(room: RoomId, x: number): void {
+    // Reaching the upper room already establishes escape, including older room saves.
+    if (this.room === 'shelter-rest' && room === 'shelter-lower') this.marks.add('flood');
     this.room = room;
     this.player = { x, y: floorAt(room, x), vx: 0, vy: 0, grounded: true, facing: 1 };
     this.walkTarget = null;
     this.mode = 'walk';
     this.hazardTime = -1;
+    this.trolleyCoastTime = -1;
     this.shadow.reset(x);
     this.events.emit({ type: 'room' });
     this.checkpoint();
@@ -66,7 +79,8 @@ export class ChapterModel extends OpeningModel {
   }
   override get interaction(): Interaction | null {
     if (this.sequence || this.paused || !this.started || !this.player.grounded) return null;
-    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY) return null;
+    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY)
+      return null;
     if (this.mode !== 'walk') return super.interaction;
     const x = this.player.x;
     const continuation = this.chapterTwo.interaction;
@@ -178,6 +192,17 @@ export class ChapterModel extends OpeningModel {
     this.shadow.state.x = x + 70;
     this.shadow.state.y = this.player.y;
     this.shadow.state.facing = this.player.facing;
+    if (this.room === 'service-passage' && this.trolleyCoastTime >= 0) {
+      this.trolleyCoastTime += dt;
+      if (this.trolleyX >= TROLLEY.stopX) {
+        this.trolleyCoastTime = -1;
+        this.events.emit({ type: 'sound', value: 'gate' });
+      } else if (
+        Math.abs(x - this.trolleyX) < TROLLEY.halfLength + TROLLEY.collisionMargin &&
+        this.player.y > TROLLEY.topY
+      )
+        this.die('trolley');
+    }
     if (this.room === 'workshop' && x > 350)
       this.mark('identity', 'Employee of the Month: THOMAS. My face, my scarf… that is my name.');
     if (this.room === 'courtyard' && x > 600)
@@ -192,16 +217,26 @@ export class ChapterModel extends OpeningModel {
       this.say(MEMORY_BEATS[0].text, 3);
     }
     if (this.room === 'service-passage' && !this.marks.has('trolley')) {
-      if (x > 450 && this.hazardTime < 0) {
+      if (x > TROLLEY.triggerX && this.hazardTime < 0) {
         this.hazardTime = 0;
-        this.say('The brake is slipping. Move! Reach the side doorway beyond the rail buffer.');
+        this.say(
+          'The brake cable is slipping. Run! Jump the cable guards. Shelter beyond the buffer!',
+        );
         this.events.emit({ type: 'sound', value: 'gate' });
       }
       if (this.hazardTime >= 0) this.hazardTime += dt;
-      if (x > 2510) {
+      if (x > TROLLEY.safeX) {
+        this.trolleyCoastTime = this.hazardTime;
         this.hazardTime = -1;
-        this.mark('trolley', 'The buffer caught it. The shelter is ahead.');
-      } else if (this.hazardTime > 2.5 && Math.abs(x - this.trolleyX) < 150 && this.player.y > 450)
+        this.mark(
+          'trolley',
+          'Clear of the track. The arresting buffer protects the shelter doorway.',
+        );
+      } else if (
+        this.hazardTime > TROLLEY.warningSeconds &&
+        Math.abs(x - this.trolleyX) < TROLLEY.halfLength + TROLLEY.collisionMargin &&
+        this.player.y > TROLLEY.topY
+      )
         this.die('trolley');
     }
     if (this.room === 'shelter-lower' && !this.marks.has('flood')) {
@@ -216,7 +251,8 @@ export class ChapterModel extends OpeningModel {
         this.mark('flood', 'Above the water. A rest room at the top.');
       } else if (this.hazardTime > 2.5 && this.waterY < this.player.y - 20) this.die('flood');
     }
-    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY) this.die('flood');
+    if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY)
+      this.die('flood');
     if (
       this.room === 'shelter-rest' &&
       x > 820 &&
@@ -244,11 +280,17 @@ export class ChapterModel extends OpeningModel {
         : 'Stay with Daniel. Cover him before leaving.';
     const objectives: Partial<Record<RoomId, string>> = {
       workshop: 'Look for something familiar. Restore service power.',
-      'service-passage': 'Reach the shelter side doorway.',
+      'service-passage': this.marks.has('trolley')
+        ? 'Clear of the track. Enter the shelter beyond the arrestor.'
+        : this.hazardTime >= 0
+          ? 'Run right. Jump the cable guards and reach the shelter.'
+          : 'Follow the inspection path. Watch the trolley’s brake cable.',
       'shelter-hall': this.marks.has('brother')
         ? 'Find a way through the lower shelter.'
         : 'Look at the photograph under the lamp.',
-      'shelter-lower': this.marks.has('flood') ? 'The lower stairs are flooded. Stay on the dry landing or return to the rest room.' : 'Take the rising steps. Stay above the water.',
+      'shelter-lower': this.marks.has('flood')
+        ? 'The lower stairs are flooded. Stay on the dry landing or return to the rest room.'
+        : 'Take the rising steps. Stay above the water.',
       'shelter-rest': this.marks.has('chapterComplete')
         ? 'Daniel. My brother.'
         : 'Approach the emergency cot.',

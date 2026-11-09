@@ -1,5 +1,17 @@
 # Architecture and migration decisions
 
+## Service-passage motion and modular illustration — 2026-11-09
+
+`ServicePassageArt` caches a repeated 768 × 700 tunnel bay, a 512 × 200 ground module and small local props. Ordinary cropped images reuse those modules across the room, avoiding a full unique 2900 × 900 illustration or mutable TileSprite backing surfaces. `ServicePassageView` owns the single trolley container, two wheel images and warning indicator; motion comes from model position, never a tween/second clock. It is allocated only for the passage. Generic interior decorations are skipped in this room. The measured scene contains 27 objects including its two obstacle collision zones, while lane/rest budgets remain six/nine.
+
+`TrolleyRun` is an allocation-free analytic position function for warning, acceleration, cruising and arrestor deceleration, tuned in shared `TROLLEY` level data. ChapterModel owns both the active encounter clock and a short post-escape coast clock, freezes both under pause/title/death, and clears the coast on room travel/start. Escape records the safe exit checkpoint while the vehicle continues physically toward the buffer. A moving vehicle remains lethal on backtracking; snapshots during its coast use that safe checkpoint. Completed-save reloads use the stable stopped position, not a persisted moving hazard. No save schema change. Service camera smoothing remains within the Phaser scene's existing update loop.
+
+## Rest room and persistent flood — 2026-11-09
+
+`RestRoomArt` paints the shelter room into two cached StaticTexture chunks, with body/blanket actors layered independently. RoomView skips the now-covered generic room geometry, extra doorway text and cot primitives; nine scene objects remain in this room. The room's two entrances and destinations stay in `rooms.ts`, alongside shared settled-water height and safe landing position in `FLOOD`. No new scene, loop, dependency or repeated Canvas paint is added.
+
+ChapterModel keeps the completed stairwell physically dangerous: settled-water contact emits the existing flood death cause, while snapshots retain the dry entry checkpoint. A return from the upper room establishes flood escape even for older upper-room states lacking its mark. SaveStore moves completed-flood saves whose ground position is underwater to the shared safe landing; it continues to validate safe floor heights rather than trust stored y. AppController distinguishes the return-visit cause/checkpoint text from the original rising-water encounter. No key or envelope version changes. See opening-design.md, performance.md and verification.md for the interaction and evidence contracts.
+
 ## Rendering allocation audit — 2026-11-09
 
 Immutable generated art now goes through `StaticTexture.ts` (or its prepared-canvas uploader) rather than CanvasTexture: paint once, upload once, keep ordinary texture frames without unused ImageData readbacks. Blanket frames crop transparent padding to 288 × 128 with a compensating position offset; all 40 frames remain. RoomView omits covered generic lane scenery and allocates hazards/memory actors only in their authored rooms. Scene shutdown/create clear the skyline array; the lamp polygon only rebuilds when its position changes. See [performance.md](performance.md) for measured allocation deltas, the repeatable development audit and remaining hardware limits. Older CanvasTexture/readback and uncropped-sheet descriptions below predate this change.

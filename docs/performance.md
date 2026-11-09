@@ -1,5 +1,15 @@
 # Runtime performance audit — 2026-11-09
 
+## Service-passage follow-up
+
+The passage revamp reuses a tunnel-bay texture across four images and a ground texture across six images, with small separately cached vehicle/door/arrestor/guard/light props. It does not paint a unique room-sized image or repaint scenery per frame. The final allocation fixture reports 27 passage scene objects (including two physical obstacle zones), six lane objects, nine rest-room objects, 38 registered texture sources, 18,750,960 source pixels and zero retained ImageData readback bytes. Warmed texture counts remain stable over the six round trips. Source pixels are approximately 71.53 MiB in RGBA8 terms, about 4.11 MiB more than after the rest-room revamp; this is an explicit art-memory tradeoff, not total GPU memory. The production JavaScript is about 386 KiB gzip, below the 500 KiB budget.
+
+Only the trolley container/wheels and warning indicator update with model motion. The analytic trolley position function allocates no per-frame arrays/objects, the wheels only update when position changes, and wall/track detail is baked once. No extra physics loop, tween clock, library, audio asset or network dependency was introduced. The allocation fixture now inspects the room-only ServicePassageView and checks its object budget. The earlier audit tables below describe previous stages of the artwork.
+
+## Rest-room follow-up
+
+The later Daniel-room visual revamp adds two immutable cached texture chunks (1500 × 900 total pixels) and omits the generic scenery/doorway/cot primitives they replace. The updated browser fixture reports nine rest-room objects, six lane objects, a stable warmed cache of 27 registered sources, zero retained ImageData readback bytes, and approximately 67.42 MiB of source pixel area in RGBA8 terms. The additional room illustration costs approximately 5.15 MiB per RGBA8 copy; it is an explicit visual-quality/memory tradeoff, not a claim that adding art is free. All room-only actor and cache-stability assertions pass. The before/after audit table below records the earlier optimization before this additional illustration.
+
 The audit found concrete rendering/allocation waste and fixed it without changing puzzles, physics tuning, input, story, save formats, art resolution, or animation frame count. A broad architectural rewrite or dependency replacement was not justified by this check.
 
 ## Evidence and changes

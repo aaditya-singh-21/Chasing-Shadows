@@ -13,15 +13,6 @@ export class ContinuationView {
   private readonly model: ChapterModel;
   constructor(scene: Phaser.Scene, model: ChapterModel) {
     this.model = model;
-    const text = (x: number, y: number, copy: string, size = 20) =>
-      scene.add
-        .text(x, y, copy, {
-          fontFamily: 'Georgia',
-          fontSize: size,
-          color: '#d3c9a6',
-          lineSpacing: 8,
-        })
-        .setDepth(9);
     if (model.room === 'shelter-rest') {
       createBlanketTexture(scene);
       this.blanket = scene.add
@@ -34,7 +25,6 @@ export class ContinuationView {
         .setOrigin(0.5, 164 / 176)
         .setDepth(18)
         .setVisible(false);
-      text(1220, 395, 'UPPER EXIT\nRESIDENTIAL LANE', 16);
     }
     if (model.room === 'residential-lane') createLaneArt(scene);
   }
