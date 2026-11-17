@@ -1,4 +1,4 @@
-import { ROOMS, floorAt, FLOOD } from '../data/rooms.ts';
+import { ROOMS, floorAt, FLOOD, UTILITY_LAMP, GALLERY, GALLERY_OBSTACLES } from '../data/rooms.ts';
 import type { RoomId } from '../core/types.ts';
 import { LAMP, OBSTACLES, SHUTTER, TRAM, WORLD, ACCESS, clamp } from '../data/opening.ts';
 import type { Flags, Flag, NoteId, SaveData } from '../core/types.ts';
@@ -79,27 +79,38 @@ export function validateSave(value: unknown): SaveData | null {
         ? safeCheckpointX(clamp(rawX, WORLD.minX, Math.min(maxX, ROOMS.street.width - 60)))
         : clamp(rawX, 60, ROOMS[room].width - 60);
     const marks = Array.isArray(c.marks)
-      ? c.marks.filter(
-          (m): m is string =>
-            typeof m === 'string' &&
-            [
-              'identity',
-              'power',
-              'brother',
-              'shortcut',
-              'trolley',
-              'flood',
-              'chapterComplete',
-              'photoExamined',
-              'courtyard',
-              'suitcase',
-              'road-end',
-              'chapterTwoStarted',
-              'farewell',
-              'homeLead',
-              'laneAlcove',
-            ].includes(m),
-        )
+      ? [
+          ...new Set(
+            c.marks.filter(
+              (m): m is string =>
+                typeof m === 'string' &&
+                [
+                  'identity',
+                  'power',
+                  'brother',
+                  'shortcut',
+                  'trolley',
+                  'flood',
+                  'chapterComplete',
+                  'photoExamined',
+                  'courtyard',
+                  'suitcase',
+                  'road-end',
+                  'chapterTwoStarted',
+                  'farewell',
+                  'homeLead',
+                  'laneAlcove',
+                  'laneBlocked',
+                  'oldRoute',
+                  'apartmentAlcove',
+                  'utilityLatch',
+                  'galleryEscaped',
+                  'bracedCatch',
+                  'stairsLowered',
+                ].includes(m),
+            ),
+          ),
+        ]
       : [];
     if (marks.includes('chapterComplete') && !marks.includes('brother'))
       marks.splice(marks.indexOf('chapterComplete'), 1);
@@ -114,15 +125,65 @@ export function validateSave(value: unknown): SaveData | null {
         if (index >= 0) marks.splice(index, 1);
       }
     if (!marks.includes('farewell'))
-      for (const id of ['homeLead', 'laneAlcove']) {
+      for (const id of [
+        'homeLead',
+        'laneAlcove',
+        'laneBlocked',
+        'oldRoute',
+        'apartmentAlcove',
+        'utilityLatch',
+        'galleryEscaped',
+        'bracedCatch',
+        'stairsLowered',
+      ]) {
         const index = marks.indexOf(id);
         if (index >= 0) marks.splice(index, 1);
       }
     chapter = { room, marks, y: floorAt(room, position) };
-    if (room === 'residential-lane' && !marks.includes('farewell')) {
+    if (!marks.includes('utilityLatch'))
+      for (const id of ['galleryEscaped', 'bracedCatch', 'stairsLowered']) {
+        const index = marks.indexOf(id);
+        if (index >= 0) marks.splice(index, 1);
+      }
+    if (!marks.includes('galleryEscaped'))
+      for (const id of ['bracedCatch', 'stairsLowered']) {
+        const index = marks.indexOf(id);
+        if (index >= 0) marks.splice(index, 1);
+      }
+    if (!marks.includes('bracedCatch') && marks.includes('stairsLowered'))
+      marks.splice(marks.indexOf('stairsLowered'), 1);
+    if (marks.includes('farewell') && c.utility && typeof c.utility === 'object') {
+      const u = c.utility as Record<string, unknown>;
+      chapter.utility = {
+        lampX:
+          typeof u.lampX === 'number' && Number.isFinite(u.lampX)
+            ? clamp(u.lampX, UTILITY_LAMP.min, UTILITY_LAMP.max)
+            : UTILITY_LAMP.initial,
+        lampOn: u.lampOn !== false,
+        screenOpen: u.screenOpen === true,
+      };
+    }
+    if (
+      ['residential-lane', 'apartment', 'utility', 'gallery'].includes(room) &&
+      !marks.includes('farewell')
+    ) {
       chapter.room = marks.includes('chapterComplete') ? 'shelter-rest' : 'shelter-hall';
       position = marks.includes('chapterComplete') ? 800 : 300;
       chapter.y = 700;
+    }
+    if (chapter.room === 'gallery') {
+      if (!marks.includes('utilityLatch')) {
+        chapter.room = 'utility';
+        position = 1530;
+      } else if (!marks.includes('galleryEscaped')) position = GALLERY.entryX;
+      else
+        for (const o of GALLERY_OBSTACLES)
+          if (Math.abs(position - o.x) < o.width / 2 + 20) position = o.x - o.width / 2 - 25;
+      chapter.y = 700;
+    }
+    if (room === 'apartment' && position > 1190) {
+      position = 1130;
+      chapter.y = floorAt(room, position);
     }
     if (room === 'service-passage' && !marks.includes('trolley')) position = 300;
     if (room === 'shelter-lower' && !marks.includes('flood')) {

@@ -1,28 +1,34 @@
 import { ACCESS, LAMP, clamp } from '../data/opening.ts';
 
 export class LampPuzzle {
-  x: number = LAMP.initial;
+  readonly tuning: { [K in keyof typeof LAMP]: number };
+  x: number;
   on = true;
   alignment = 0;
 
-  projection(playerX: number): number {
-    return playerX + (playerX - this.x) * LAMP.projection;
-  }
-  distance(playerX: number): number {
-    return Math.abs(this.projection(playerX) - LAMP.target);
-  }
-  move(x: number): void {
-    if (Number.isFinite(x)) this.x = clamp(x, LAMP.min, LAMP.max);
+  constructor(tuning: { [K in keyof typeof LAMP]: number } = LAMP) {
+    this.tuning = tuning;
+    this.x = tuning.initial;
   }
 
-  update(dt: number, playerX: number, solved: boolean): boolean {
+  projection(playerX: number): number {
+    return playerX + (playerX - this.x) * this.tuning.projection;
+  }
+  distance(playerX: number): number {
+    return Math.abs(this.projection(playerX) - this.tuning.target);
+  }
+  move(x: number): void {
+    if (Number.isFinite(x)) this.x = clamp(x, this.tuning.min, this.tuning.max);
+  }
+
+  update(dt: number, playerX: number, solved: boolean, blocked = false): boolean {
     if (solved) {
       this.alignment = 0;
       return false;
     }
     this.alignment =
-      this.on && this.distance(playerX) < LAMP.tolerance
-        ? Math.min(1, this.alignment + dt / LAMP.holdSeconds)
+      this.on && !blocked && this.distance(playerX) < this.tuning.tolerance
+        ? Math.min(1, this.alignment + dt / this.tuning.holdSeconds)
         : Math.max(0, this.alignment - dt * 2);
     return this.alignment >= 1;
   }

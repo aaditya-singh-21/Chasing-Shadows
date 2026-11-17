@@ -7,10 +7,14 @@ import { POSE } from './CharacterArt.ts';
 import { ContinuationView } from './ContinuationView.ts';
 import { createRestRoomArt } from './RestRoomArt.ts';
 import { ServicePassageView } from './ServicePassageView.ts';
+import { ResidentialInteriorView } from './ResidentialInteriorView.ts';
+import { GalleryView } from './GalleryView.ts';
 
 export class RoomView {
   private continuation: ContinuationView;
   private servicePassage: ServicePassageView | null = null;
+  private residential: ResidentialInteriorView | null = null;
+  private gallery: GalleryView | null = null;
   private water: Phaser.GameObjects.Rectangle | null = null;
   private veil: Phaser.GameObjects.Rectangle;
   private daniel: Phaser.GameObjects.Sprite | null = null;
@@ -32,7 +36,10 @@ export class RoomView {
     if (
       model.room !== 'residential-lane' &&
       model.room !== 'shelter-rest' &&
-      model.room !== 'service-passage'
+      model.room !== 'service-passage' &&
+      model.room !== 'apartment' &&
+      model.room !== 'utility' &&
+      model.room !== 'gallery'
     ) {
       rect(0, f - 620, room.width, 620, 0x354743);
       for (let x = 0; x < room.width; x += 220) {
@@ -54,9 +61,13 @@ export class RoomView {
     if (
       model.room !== 'residential-lane' &&
       model.room !== 'shelter-rest' &&
-      model.room !== 'service-passage'
+      model.room !== 'service-passage' &&
+      model.room !== 'apartment' &&
+      model.room !== 'utility' &&
+      model.room !== 'gallery'
     ) {
       for (const door of room.doors) {
+        if (model.room === 'courtyard' && door.to === 'gallery') continue;
         const y = model.room === 'shelter-lower' && door.x > 1000 ? 880 : f;
         rect(door.x - 38, y - 205, 76, 205, 0x102b30);
         rect(door.x - 45, y - 212, 90, 8, 0x999174);
@@ -123,6 +134,10 @@ export class RoomView {
     if (model.room === 'service-passage') {
       this.servicePassage = new ServicePassageView(scene);
     }
+    if (model.room === 'gallery' || model.room === 'courtyard')
+      this.gallery = new GalleryView(scene, model);
+    if (model.room === 'apartment' || model.room === 'utility')
+      this.residential = new ResidentialInteriorView(scene, model);
     if (model.room === 'shelter-lower') {
       this.water = rect(0, 1430, room.width, 600, 0x427775)
         .setAlpha(0.85)
@@ -165,6 +180,8 @@ export class RoomView {
     this.continuation.update();
     const m = this.model;
     this.servicePassage?.update(m);
+    this.residential?.update();
+    this.gallery?.update();
     if (this.water) this.water.y = m.waterY;
     this.water?.setVisible(
       m.room === 'shelter-lower' && (m.hazardTime > 2.5 || m.marks.has('flood')),

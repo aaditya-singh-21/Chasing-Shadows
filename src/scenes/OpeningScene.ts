@@ -1,6 +1,15 @@
 import Phaser from 'phaser';
 import { createEmployeeTexture } from '../art/ChapterDetails.ts';
-import { ROOMS, LOWER_STEPS, SERVICE_OBSTACLES, TROLLEY } from '../data/rooms.ts';
+import {
+  ROOMS,
+  LOWER_STEPS,
+  SERVICE_OBSTACLES,
+  TROLLEY,
+  APARTMENT_STEPS,
+  APARTMENT_PARAPET,
+  GALLERY_OBSTACLES,
+  GALLERY,
+} from '../data/rooms.ts';
 import { RoomView } from '../art/RoomView.ts';
 import { POSE as CHAPTER_POSE } from '../art/CharacterArt.ts';
 import type { ChapterModel as OpeningModel } from '../core/ChapterModel.ts';
@@ -197,6 +206,20 @@ export class OpeningScene extends Phaser.Scene {
       }
     if (this.model.room === 'service-passage')
       for (const x of SERVICE_OBSTACLES) this.staticBody(x, 680, 70, 40);
+    if (this.model.room === 'gallery')
+      for (const o of GALLERY_OBSTACLES)
+        this.staticBody(o.x, r.floor - o.height / 2, o.width, o.height);
+    if (this.model.room === 'apartment') {
+      for (const { left, top } of APARTMENT_STEPS)
+        this.staticBody(
+          left + (r.width - left) / 2,
+          top + (700 - top) / 2,
+          r.width - left,
+          700 - top,
+        );
+      const p = APARTMENT_PARAPET;
+      this.staticBody(p.x, p.y, p.width, p.height);
+    }
     this.interior = new RoomView(this, this.model);
     this.controls = new GameInput(this, this.model);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -212,7 +235,7 @@ export class OpeningScene extends Phaser.Scene {
       r = ROOMS[roomId],
       dt = Math.min(delta / 1000, 0.04);
     const active = m.started && !m.paused && !m.inTitle;
-    if (active && !m.sequence) {
+    if (active && !m.sequence && m.mode !== 'lamp' && m.mode !== 'panel') {
       this.physics.world.resume();
       let axis = this.controls.axis;
       if (axis) m.walkTarget = null;
@@ -227,10 +250,10 @@ export class OpeningScene extends Phaser.Scene {
       m.player = this.traveller.sample();
     } else {
       this.physics.world.pause();
-      this.controls.clear();
+      if (!active || m.sequence) this.controls.clear();
       if (m.sequence) this.traveller.body.setVelocity(0, 0);
     }
-    if (active) m.update(dt);
+    if (active) m.update(dt, m.mode === 'lamp' ? this.controls.axis : 0);
     if (m.room !== roomId) return;
     this.traveller.setVisible(m.sequence !== 'memory' && m.sequence !== 'farewell');
     this.silhouette.setVisible(m.sequence !== 'memory');
@@ -250,15 +273,23 @@ export class OpeningScene extends Phaser.Scene {
       this.silhouette.anims.pause();
     }
     const c = this.cameras.main;
-    const zoom =
+    const baseZoom =
       (this.scale.height / 900) * (this.scale.width / this.scale.height < 0.85 ? 0.7 : 1);
+    const zoom = m.mode === 'lamp' ? Math.min(baseZoom, this.scale.width / 1100) : baseZoom;
     c.setZoom(zoom);
     const w = this.scale.width / zoom,
       h = this.scale.height / zoom;
     const showBrake =
-      roomId === 'service-passage' && m.hazardTime >= 0 && m.hazardTime < TROLLEY.warningSeconds;
+      m.hazardTime >= 0 &&
+      ((roomId === 'service-passage' && m.hazardTime < TROLLEY.warningSeconds) ||
+        (roomId === 'gallery' && m.hazardTime < GALLERY.warningSeconds));
     const desiredX = clamp(
-      (m.sequence === 'memory' ? 800 : this.traveller.x - (showBrake ? 100 : 0)) - w * 0.42,
+      (m.sequence === 'memory'
+        ? 800
+        : m.mode === 'lamp'
+          ? m.activeLamp.tuning.target - w * 0.42
+          : this.traveller.x - (showBrake ? 100 : 0)) -
+        w * 0.42,
       0,
       Math.max(0, r.width - w),
     );
@@ -267,7 +298,12 @@ export class OpeningScene extends Phaser.Scene {
         ? c.scrollX + (desiredX - c.scrollX) * (1 - Math.exp(-dt * (m.reducedMotion ? 18 : 6)))
         : desiredX;
     this.snapCamera = false;
-    c.scrollY = this.traveller.y - h * 0.72;
+    // The short-landscape controls sit at the upper right; keep the high latch below them.
+    const framing =
+      m.mode === 'lamp' && this.scale.height < 500 && this.scale.width > this.scale.height
+        ? 0.93
+        : 0.72;
+    c.scrollY = this.traveller.y - h * framing;
     this.interior?.update();
     this.onFrame();
   }

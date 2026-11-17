@@ -213,6 +213,49 @@ function paintLane(a: Painter): void {
   a.rect(1448, 520, 45, 12, '#a1a18a');
   a.round(1544, 567, 69, 42, 3, '#263f3e', '#a3a384');
   a.text('14', 1579, 598, 28, '#d0c5a0', 'Georgia', 'center');
+  // The service door precedes the broken direct approach; No. 14 stays beyond it.
+  a.rect(1443, 468, 134, 232, '#142c31', '#8b9279');
+  a.rect(1457, 483, 106, 217, '#3e534a', '#78856e');
+  a.rect(1470, 499, 80, 70, '#1b3439', '#8b9279');
+  a.line(1545, 594, 1545, 617, '#c8b786', 4);
+  a.rect(1425, 426, 173, 33, '#2b443d', '#8d9476');
+  a.text('APARTMENTS / SERVICE', 1510, 447, 11, '#c9c09a', 'sans-serif', 'center');
+  a.path(
+    [
+      [1680, 542],
+      [1730, 526],
+      [1745, 568],
+      [1776, 549],
+      [1794, 585],
+      [1840, 555],
+      [1900, 572],
+      [1900, 700],
+      [1680, 700],
+    ],
+    '#233c3c',
+  );
+  a.path(
+    [
+      [1715, 676],
+      [1755, 611],
+      [1805, 629],
+      [1830, 684],
+    ],
+    '#67715a',
+    '#838a6b',
+  );
+  a.path(
+    [
+      [1760, 686],
+      [1820, 655],
+      [1870, 670],
+      [1900, 700],
+    ],
+    '#3c5147',
+    '#7c8468',
+  );
+  a.rect(1740, 475, 90, 42, '#344a42', '#8f9478');
+  a.text('No. 14', 1785, 503, 20, '#d0c5a0', 'Georgia', 'center');
   a.text('MERCER STREET', 1675, 591, 13, '#b2b197');
   a.text('COURTYARD →', 1675, 612, 11, '#989f85');
   // Ground contact remains exactly y=700. Wet paving extends below that plane.

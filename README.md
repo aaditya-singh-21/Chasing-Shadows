@@ -6,6 +6,8 @@ The playable first chapter uses **TypeScript (strict mode), Phaser 4.2.1, and Vi
 
 AI contributors should start with [AGENTS.md](AGENTS.md) for project context, accepted design decisions, architecture, validation, and handoff instructions.
 
+Chapter Two currently runs from Daniel's farewell through the lane, apartment/utility light puzzle and one short covered-gallery escape to No. 14's rear landing. Press E at the utility's unlocked far door to enter. When the roof warns, run right and jump the two low beams into the stone alcove; wait clear while the canopy settles. Retry restores the gallery entrance with the light puzzle solved. Inspect the braced catch and use E to lower the courtyard stairs, creating a safe return loop. The settled gallery stays traversable. The rear home door is the current development boundary; the family-home interior and Grace discoveries are still planned.
+
 ## Run locally
 
 Development requires **Node.js 22.19+**. Players of a hosted build only need a modern browser with WebGL support.

@@ -105,6 +105,7 @@ export class AppController {
         break;
       case 'death': {
         const copy = {
+          gallery: 'The gallery roof collapsed on you.',
           trolley: 'The maintenance trolley caught you.',
           flood: this.model.marks.has('flood')
             ? 'You fell into the flooded stairwell.'
@@ -121,7 +122,9 @@ export class AppController {
               ? this.model.marks.has('trolley')
                 ? 'Restart beyond the rail buffer. Your discoveries are safe.'
                 : 'Restart at the service-passage entrance, before the trolley moves.'
-              : 'Restart from your last safe checkpoint.';
+              : this.model.room === 'gallery'
+                ? 'Restart at the quiet gallery entrance. The utility latch stays open and your discoveries are safe.'
+                : 'Restart from your last safe checkpoint.';
         this.save(this.model.snapshot(), false);
         this.openDialog('death-dialog');
         ui('retry-button').focus();
@@ -275,9 +278,11 @@ export class AppController {
     ui('interaction').hidden = true;
     this.scene.clearInput();
     if (mode === 'lamp') {
-      ui('lamp-slider').value = String(this.model.lamp.x);
-      ui('lamp-copy').textContent = this.model.flags.gateOpen
-        ? 'The shutter is latched open. You can still move the light.'
+      ui('lamp-slider').min = String(this.model.activeLamp.tuning.min);
+      ui('lamp-slider').max = String(this.model.activeLamp.tuning.max);
+      ui('lamp-slider').value = String(this.model.activeLamp.x);
+      ui('lamp-copy').textContent = this.model.lampSolved
+        ? 'The latch is open. You can still move the light.'
         : 'Bring your shadow’s hand to the shadow of the latch.';
       ui('lamp-slider').focus({ preventScroll: true });
     } else if (mode === 'panel') {
@@ -553,20 +558,24 @@ export class AppController {
     );
     ui('save-indicator').classList.toggle('visible', m.time < this.saveUntil);
     if (m.mode === 'lamp') {
-      ui('lamp-slider').value = String(Math.round(m.lamp.x));
-      ui('lamp-power').textContent = m.lamp.on ? 'Switch light off' : 'Switch light on';
-      ui('lamp-power').setAttribute('aria-pressed', String(m.lamp.on));
-      const status = !m.lamp.on
-        ? 'The light is off.'
-        : m.flags.gateOpen
-          ? 'The shutter stays open. The shadow still follows the light.'
-          : m.lamp.distance(m.player.x) < 25
-            ? 'Hold the light. It’s reaching…'
-            : m.lamp.distance(m.player.x) < 80
-              ? 'Almost. A little further.'
-              : 'The shadows are apart.';
+      ui('lamp-slider').value = String(Math.round(m.activeLamp.x));
+      ui('lamp-power').textContent = m.activeLamp.on ? 'Switch light off' : 'Switch light on';
+      ui('lamp-power').setAttribute('aria-pressed', String(m.activeLamp.on));
+      const blocked = m.room === 'utility' && !m.chapterTwo.screenOpen;
+      const status =
+        blocked && m.activeLamp.on
+          ? 'The maintenance screen blocks the shadow. Step away and roll it up.'
+          : !m.activeLamp.on
+            ? 'The light is off.'
+            : m.lampSolved
+              ? 'The latch stays open. The shadow still follows the light.'
+              : m.activeLamp.distance(m.player.x) < 25
+                ? 'Hold the light. It’s reaching…'
+                : m.activeLamp.distance(m.player.x) < 80
+                  ? 'Almost. A little further.'
+                  : 'The shadows are apart.';
       if (ui('lamp-status').textContent !== status) ui('lamp-status').textContent = status;
-      ui('alignment-fill').style.width = `${m.lamp.alignment * 100}%`;
+      ui('alignment-fill').style.width = `${m.activeLamp.alignment * 100}%`;
     }
     if (m.mode === 'panel') {
       const index = Math.floor(m.access.time / ACCESS.beatSeconds) % 7,

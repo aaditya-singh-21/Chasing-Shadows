@@ -1,4 +1,4 @@
-export type DeathCause = 'trolley' | 'flood' | 'unknown';
+export type DeathCause = 'trolley' | 'flood' | 'gallery' | 'unknown';
 export type Facing = -1 | 1;
 export type Mode = 'walk' | 'approach-lamp' | 'lamp' | 'panel';
 export type ShadowMode = 'follow' | 'linger' | 'project' | 'reach' | 'knock' | 'code';
@@ -33,11 +33,15 @@ export type RoomId =
   | 'shelter-lower'
   | 'shelter-rest'
   | 'residential-lane'
+  | 'apartment'
+  | 'utility'
+  | 'gallery'
   | 'courtyard';
 export interface ChapterState {
   room: RoomId;
   marks: string[];
   y: number;
+  utility?: { lampX: number; lampOn: boolean; screenOpen: boolean };
 }
 export interface SaveData {
   chapter?: ChapterState;
@@ -53,6 +57,11 @@ export interface Interaction {
     | 'identity'
     | 'farewell'
     | 'lane-look'
+    | 'utility-lamp'
+    | 'utility-screen'
+    | 'gallery-look'
+    | 'landing-catch'
+    | 'home-look'
     | 'travel'
     | 'power'
     | 'tram'

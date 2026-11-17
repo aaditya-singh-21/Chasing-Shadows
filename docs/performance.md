@@ -1,5 +1,17 @@
 # Runtime performance audit — 2026-11-09
 
+## Gallery follow-up — 2026-11-17
+
+The final repeated-room audit passes with 39 gallery objects including the two obstacle bodies, 55 texture sources, 21,972,100 source pixels and zero retained ImageData readback bytes. The warmed cache stays fixed through six gallery/apartment/utility/workshop/street round trips; skyline references remain three. Existing lane/rest/passage/apartment/utility budgets remain 6/9/27/20/29. Source-area RGBA8 estimate is 83.82 MiB, about 5.98 MiB above the preceding 77.84 MiB baseline. This is an explicit art-memory cost, not measured total VRAM or process memory.
+
+The new scene reuses bounded static modules rather than another full-room panorama. Six roof/debris sections and one front image animate only during collapse from the existing clock; no particles, tween clock, network asset or dependency was added. Quiet/settled roofs stop updating, and the new shared door connection removed a duplicate utility drawing. The runtime JavaScript build estimate is approximately 394.8 KiB gzip, below the 500 KiB budget. Low-end hardware frame pacing, cold startup, physical-device performance and total GPU memory remain unmeasured.
+
+## Apartment and utility follow-up — 2026-11-12
+
+The new interiors share 512-pixel wall/floor modules and a reusable door, with small room-specific illustration and puzzle textures. They allocate 20 apartment objects (including the stair/parapet collision zones) and 29 utility objects. The browser audit reports 46 texture sources, 20,404,220 source pixels, zero retained ImageData readback bytes and 77.84 MiB of source pixels in RGBA8 terms, about 6.31 MiB above the preceding passage baseline. This is source-area accounting, not total VRAM/process memory or a measured FPS gain. The six/nine/27 lane/rest/passage budgets remain intact.
+
+Art paints/uploads once through `StaticTexture`; no room panorama repaints, particles, tweens or extra clock were added. The utility view compares numeric/boolean state before updating props and retriangulates the beam only when its geometry changes. The second lamp uses the same pure puzzle implementation and shared HTML controls. Runtime JavaScript is approximately 390.6 KiB gzip estimate, within the 500 KiB budget. Low-end frame pacing, cold startup and physical-device GPU memory remain unmeasured.
+
 ## Service-passage follow-up
 
 The passage revamp reuses a tunnel-bay texture across four images and a ground texture across six images, with small separately cached vehicle/door/arrestor/guard/light props. It does not paint a unique room-sized image or repaint scenery per frame. The final allocation fixture reports 27 passage scene objects (including two physical obstacle zones), six lane objects, nine rest-room objects, 38 registered texture sources, 18,750,960 source pixels and zero retained ImageData readback bytes. Warmed texture counts remain stable over the six round trips. Source pixels are approximately 71.53 MiB in RGBA8 terms, about 4.11 MiB more than after the rest-room revamp; this is an explicit art-memory tradeoff, not total GPU memory. The production JavaScript is about 386 KiB gzip, below the 500 KiB budget.

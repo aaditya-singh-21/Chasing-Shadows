@@ -1,5 +1,19 @@
 # Architecture and migration decisions
 
+## Gallery escape and rear landing — 2026-11-17
+
+The eleventh room, `gallery`, includes the rear landing; it does not duplicate the existing courtyard. `rooms.ts` owns warning/speed/safe-floor/settle tuning, the two obstacle bodies and all doors. `ChapterTwo` owns the collapse front and transient settling clock, driven by the existing model update. `ChapterModel.hazardTime` retains the common pause/death/checkpoint policy. Travel/start reset transient encounter state; no new loop or persisted timer is needed. Success requires grounded arrival beyond the canopy plus completed settling. Contact remains lethal during settling; retreat cancels the attempt while the entrance is still physically clear.
+
+`galleryEscaped`, `bracedCatch` and `stairsLowered` extend the existing validated v3 checkpoint marks. They require the continuation/farewell/utility chain; stairs additionally require the repair observation. Save validation deduplicates marks, returns unfinished gallery spawns to the quiet entrance and moves completed spawns clear of the two obstacles. Completed saves restore settled art and safe traversal, never another chase. Courtyard stairs only become available after their release above. The repaired catch remains anonymous; attribution belongs to the unimplemented home sequence.
+
+`GalleryView` paints immutable distance/floor/canopy/debris/landing/repair/stair modules once with `StaticTexture`. Only six bounded roof sections, debris and the front follow the model clock during collapse; minor shake respects reduced motion while essential falling remains. Quiet/settled views stop repeating roof updates. RoomView skips covered generic gallery art, creates the gallery actor only there and the small stair view in the courtyard, and omits a decorative locked stair doorway. The utility door now comes from room geometry, eliminating its old duplicate drawing. The HTML death dialog adds the gallery cause; the rear home door retains an explicit development boundary.
+
+## Apartment and utility continuation — 2026-11-12
+
+`ChapterTwo` owns the pure observations, screen state and second `LampPuzzle`; the puzzle accepts numeric tuning and an obstruction condition, retaining the original defaults for Chapter One. `ChapterModel.activeLamp`/`lampSolved` select the authored room's controls and shadow presentation. `OpeningScene` integrates approach movement, fixed-step stairs/collisions and puzzle framing without another loop. `ResidentialInteriorView` owns only disposable art/props and updates the beam geometry only when lamp position or screen changes. Shared immutable modules replace covered generic RoomView scenery.
+
+There are ten rooms. `rooms.ts` owns apartment steps and utility lamp/screen tuning. The optional `chapter.utility` checkpoint object stores finite/clamped lamp position, power and screen state; `utilityLatch` is a permanent validated mark. Old checkpoints default to an unsolved powered lamp and lowered screen, leaving the original lamp fields untouched. New continuation rooms/marks require the Chapter One/farewell chain. The existing campaign v3 envelope and legacy import order are unchanged. The gallery is a labelled boundary dialog, not a room or completion flag yet.
+
 ## Service-passage motion and modular illustration — 2026-11-09
 
 `ServicePassageArt` caches a repeated 768 × 700 tunnel bay, a 512 × 200 ground module and small local props. Ordinary cropped images reuse those modules across the room, avoiding a full unique 2900 × 900 illustration or mutable TileSprite backing surfaces. `ServicePassageView` owns the single trolley container, two wheel images and warning indicator; motion comes from model position, never a tween/second clock. It is allocated only for the passage. Generic interior decorations are skipped in this room. The measured scene contains 27 objects including its two obstacle collision zones, while lane/rest budgets remain six/nine.

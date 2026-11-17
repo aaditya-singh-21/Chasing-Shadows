@@ -1,13 +1,19 @@
 import { MEMORY_DURATION, MEMORY_BEATS } from '../data/memory.ts';
 import { OpeningModel } from './OpeningModel.ts';
 import type { DeathCause, Flag, Interaction, RoomId, SaveData } from './types.ts';
-import { ROOMS, floorAt, FLOOD, TROLLEY } from '../data/rooms.ts';
+import { ROOMS, floorAt, FLOOD, TROLLEY, GALLERY } from '../data/rooms.ts';
 import { trolleyPosition } from '../systems/TrolleyRun.ts';
 import { validateSave } from '../systems/SaveStore.ts';
 import { ChapterTwo } from './ChapterTwo.ts';
 
 export class ChapterModel extends OpeningModel {
   readonly chapterTwo = new ChapterTwo(this);
+  get activeLamp() {
+    return this.room === 'utility' ? this.chapterTwo.lamp : this.lamp;
+  }
+  get lampSolved(): boolean {
+    return this.room === 'utility' ? this.marks.has('utilityLatch') : this.flags.gateOpen;
+  }
   room: RoomId = 'street';
   marks = new Set<string>();
   hazardTime = -1;
@@ -35,7 +41,16 @@ export class ChapterModel extends OpeningModel {
     return {
       ...super.snapshot(),
       x: this.player.x,
-      chapter: { room: this.room, y: this.player.y, marks: [...this.marks] },
+      chapter: {
+        room: this.room,
+        y: this.player.y,
+        marks: [...this.marks],
+        utility: {
+          lampX: this.chapterTwo.lamp.x,
+          lampOn: this.chapterTwo.lamp.on,
+          screenOpen: this.chapterTwo.screenOpen,
+        },
+      },
     };
   }
   checkpoint(): void {
@@ -50,15 +65,23 @@ export class ChapterModel extends OpeningModel {
     this.room = save?.chapter?.room ?? 'street';
     this.marks = new Set(save?.chapter?.marks ?? []);
     this.hazardTime = -1;
+    this.chapterTwo.resetEncounter();
     this.trolleyCoastTime = -1;
     this.sequence = null;
     this.sequenceTime = 0;
+    this.chapterTwo.lamp.x = save?.chapter?.utility?.lampX ?? this.chapterTwo.lamp.tuning.initial;
+    this.chapterTwo.lamp.on = save?.chapter?.utility?.lampOn !== false;
+    this.chapterTwo.lamp.alignment = 0;
+    this.chapterTwo.screenOpen = save?.chapter?.utility?.screenOpen === true;
     super.start(save);
     this.player.y = save?.chapter?.y ?? floorAt(this.room, this.player.x);
     this.safe = this.raw();
     this.events.emit({ type: 'room' });
   }
   travel(room: RoomId, x: number): void {
+    if (this.mode !== 'walk') this.leavePuzzle();
+    if (this.room === 'gallery' && room === 'utility' && this.hazardTime >= 0)
+      this.say('Back inside. The utility room is clear.', 5);
     // Reaching the upper room already establishes escape, including older room saves.
     if (this.room === 'shelter-rest' && room === 'shelter-lower') this.marks.add('flood');
     this.room = room;
@@ -66,10 +89,31 @@ export class ChapterModel extends OpeningModel {
     this.walkTarget = null;
     this.mode = 'walk';
     this.hazardTime = -1;
+    this.chapterTwo.resetEncounter();
     this.trolleyCoastTime = -1;
     this.shadow.reset(x);
     this.events.emit({ type: 'room' });
     this.checkpoint();
+  }
+  override setLamp(x: number): void {
+    if (this.room !== 'utility') {
+      super.setLamp(x);
+      return;
+    }
+    if (this.mode === 'lamp' && !this.paused) this.chapterTwo.lamp.move(x);
+  }
+  override toggleLamp(): void {
+    if (this.room !== 'utility') {
+      super.toggleLamp();
+      return;
+    }
+    if (this.mode !== 'lamp' || this.paused) return;
+    this.chapterTwo.lamp.on = !this.chapterTwo.lamp.on;
+    this.events.emit({ type: 'sound', value: 'switch' });
+  }
+  override leavePuzzle(): void {
+    this.chapterTwo.lamp.alignment = 0;
+    super.leavePuzzle();
   }
   private mark(id: string, text: string): void {
     if (this.marks.has(id)) return;
@@ -79,6 +123,7 @@ export class ChapterModel extends OpeningModel {
   }
   override get interaction(): Interaction | null {
     if (this.sequence || this.paused || !this.started || !this.player.grounded) return null;
+    if (this.chapterTwo.galleryContact) return null;
     if (this.room === 'shelter-lower' && this.marks.has('flood') && this.player.y >= FLOOD.settledY)
       return null;
     if (this.mode !== 'walk') return super.interaction;
@@ -107,6 +152,10 @@ export class ChapterModel extends OpeningModel {
   }
   override interact(): void {
     if (this.sequence || this.paused) return;
+    if (this.room !== 'street' && this.mode !== 'walk') {
+      this.leavePuzzle();
+      return;
+    }
     const target = this.interaction;
     if (target && this.chapterTwo.interact(target.id)) return;
     if (target?.id === 'travel') {
@@ -156,7 +205,7 @@ export class ChapterModel extends OpeningModel {
     if (this.paused || !this.started || this.inTitle) return;
     if (this.sequence === 'death') return;
     dt = Math.min(dt, 0.05);
-    if (this.chapterTwo.update(dt)) return;
+    if (this.chapterTwo.update(dt, axis)) return;
     if (this.sequence) {
       this.time += dt;
       const previous = this.sequenceTime;
@@ -273,7 +322,30 @@ export class ChapterModel extends OpeningModel {
       : ROOMS[this.room].title;
   }
   override get objective(): string {
-    if (this.room === 'residential-lane') return 'Find No. 14 beyond the residential lane.';
+    if (this.marks.has('chapterTwoStarted') && this.marks.has('stairsLowered')) {
+      if (this.room === 'street')
+        return 'No. 14 is here. The courtyard service stairs reach its rear landing.';
+      if (this.room === 'courtyard')
+        return 'Climb the service stairs to No. 14, or return to Mercer Street.';
+    }
+    if (this.room === 'gallery')
+      return this.marks.has('galleryEscaped')
+        ? this.marks.has('stairsLowered')
+          ? 'No. 14. Explore the rear landing or return through the courtyard.'
+          : 'Examine the repaired catch and lower the courtyard stairs.'
+        : this.hazardTime >= 0
+          ? this.player.x >= GALLERY.safeX
+            ? 'The alcove holds. Keep clear while the roof settles.'
+            : 'Run right. Jump the beams. Reach the stone doorway.'
+          : 'Cross the gallery. Watch the damaged canopy.';
+    if (this.room === 'residential-lane')
+      return 'Find another way to No. 14. Try the apartment service entrance.';
+    if (this.room === 'apartment')
+      return 'The upper connection is broken. Look for the utility door below.';
+    if (this.room === 'utility')
+      return this.marks.has('utilityLatch')
+        ? 'The gallery latch is open. Enter through the far door.'
+        : 'Roll away the screen. Use the light to reach the gallery latch.';
     if (this.room === 'shelter-rest' && this.marks.has('chapterTwoStarted'))
       return this.marks.has('farewell')
         ? 'Take the upper exit. Look for home.'

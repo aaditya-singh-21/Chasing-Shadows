@@ -18,7 +18,7 @@ function game() {
   return m;
 }
 test('all chapter and continuation rooms have safe destinations', () => {
-  assert.equal(Object.keys(ROOMS).length, 8);
+  assert.equal(Object.keys(ROOMS).length, 11);
   for (const r of Object.values(ROOMS))
     for (const d of r.doors) {
       assert.ok(d.spawn > 0 && d.spawn < ROOMS[d.to].width);
@@ -170,7 +170,20 @@ test('new storage preserves legacy bytes and falls back from corrupt v2', () => 
 test('every authored doorway reaches its matching safe destination', () => {
   const m = game();
   m.flags.panelOpen = true;
-  m.marks = new Set(['power', 'brother', 'shortcut', 'flood', 'trolley', 'farewell']);
+  m.marks = new Set([
+    'power',
+    'brother',
+    'shortcut',
+    'flood',
+    'trolley',
+    'chapterComplete',
+    'chapterTwoStarted',
+    'farewell',
+    'utilityLatch',
+    'galleryEscaped',
+    'bracedCatch',
+    'stairsLowered',
+  ]);
   for (const [id, r] of Object.entries(ROOMS))
     for (const d of r.doors) {
       m.travel(id as keyof typeof ROOMS, d.x);

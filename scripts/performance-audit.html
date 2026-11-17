@@ -112,7 +112,10 @@
       try {
         const errors = [];
         let restObjects = 0,
-          serviceObjects = 0;
+          serviceObjects = 0,
+          apartmentObjects = 0,
+          utilityObjects = 0,
+          galleryObjects = 0;
         for (const room of [
           'workshop',
           'service-passage',
@@ -120,11 +123,17 @@
           'shelter-lower',
           'shelter-rest',
           'residential-lane',
+          'apartment',
+          'utility',
+          'gallery',
           'courtyard',
         ]) {
           await travel(room, room === 'shelter-lower' ? FLOOD.landingX : 180);
           if (room === 'shelter-rest') restObjects = scene.children.length;
           if (room === 'service-passage') serviceObjects = scene.children.length;
+          if (room === 'apartment') apartmentObjects = scene.children.length;
+          if (room === 'utility') utilityObjects = scene.children.length;
+          if (room === 'gallery') galleryObjects = scene.children.length;
           if (!!scene.interior.water !== (room === 'shelter-lower'))
             errors.push(`Water allocation: ${room}`);
           if (!!scene.interior.servicePassage !== (room === 'service-passage'))
@@ -136,6 +145,9 @@
         const warmed = textures();
         const skylines = [];
         for (let i = 0; i < 6; i++) {
+          await travel('gallery');
+          await travel('apartment');
+          await travel('utility');
           await travel('workshop');
           await travel('street', 3500);
           skylines.push(scene.skylines.length);
@@ -161,6 +173,9 @@
         if (restObjects > 9) errors.push('Rest room allocates covered/unrelated objects');
         // Includes the two physical cable-guard collision zones as well as presentation.
         if (serviceObjects > 27) errors.push('Service passage allocates covered/unrelated objects');
+        if (apartmentObjects > 20 || utilityObjects > 30)
+          errors.push('Residential interior allocation budget exceeded');
+        if (galleryObjects > 40) errors.push('Gallery allocation budget exceeded');
         if (current.retainedReadbackBytes !== 0)
           errors.push('Unused CPU texture readbacks retained');
         if (current.sources !== warmed.sources || current.pixels !== warmed.pixels)
@@ -174,6 +189,9 @@
             laneObjects,
             restObjects,
             serviceObjects,
+            apartmentObjects,
+            utilityObjects,
+            galleryObjects,
             ...current,
           },
           null,

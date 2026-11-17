@@ -92,7 +92,55 @@ export const ROOMS: Record<RoomId, Room> = {
     width: 1900,
     floor: 700,
     title: 'Residential lane · behind Mercer Street',
-    doors: [{ x: 100, to: 'shelter-rest', spawn: 1260, label: 'Return to Daniel' }],
+    doors: [
+      { x: 100, to: 'shelter-rest', spawn: 1260, label: 'Return to Daniel' },
+      {
+        x: 1510,
+        to: 'apartment',
+        spawn: 180,
+        label: 'Enter apartment stair hall',
+        requires: 'farewell',
+      },
+    ],
+  },
+  apartment: {
+    width: 1500,
+    floor: 700,
+    title: 'Mercer apartments · stair hall',
+    doors: [
+      { x: 100, to: 'residential-lane', spawn: 1410, label: 'Return to the lane' },
+      { x: 470, to: 'utility', spawn: 180, label: 'Enter communal utility room' },
+    ],
+  },
+  utility: {
+    width: 1800,
+    floor: 700,
+    title: 'Mercer apartments · communal utility',
+    doors: [
+      { x: 100, to: 'apartment', spawn: 450, label: 'Return to stair hall' },
+      {
+        x: 1630,
+        to: 'gallery',
+        spawn: 200,
+        label: 'Enter covered gallery',
+        requires: 'utilityLatch',
+      },
+    ],
+  },
+  gallery: {
+    width: 2700,
+    floor: 700,
+    title: 'Covered gallery · No. 14 rear approach',
+    doors: [
+      { x: 100, to: 'utility', spawn: 1530, label: 'Return to utility room' },
+      {
+        x: 2200,
+        to: 'courtyard',
+        spawn: 1120,
+        label: 'Descend the service stairs',
+        requires: 'stairsLowered',
+      },
+    ],
   },
   courtyard: {
     width: 1600,
@@ -101,6 +149,13 @@ export const ROOMS: Record<RoomId, Room> = {
     doors: [
       { x: 100, to: 'street', spawn: 4480, label: 'Return to street' },
       { x: 1450, to: 'street', spawn: 4850, label: 'Open courtyard gate' },
+      {
+        x: 1120,
+        to: 'gallery',
+        spawn: 2180,
+        label: 'Climb to No. 14 rear landing',
+        requires: 'stairsLowered',
+      },
     ],
   },
 };
@@ -109,6 +164,42 @@ export const LOWER_STEPS = Array.from({ length: 7 }, (_, i) => ({
   top: 1300 - (i + 1) * 60,
 }));
 export const SERVICE_OBSTACLES = [1100, 1770] as const;
+export const GALLERY = {
+  entryX: 200,
+  triggerX: 360,
+  warningSeconds: 3,
+  speed: 170,
+  startX: 60,
+  stopX: 1660,
+  safeX: 1730,
+  settleSeconds: 1.2,
+  catchX: 2100,
+  stairsX: 2200,
+  homeX: 2490,
+} as const;
+export const GALLERY_OBSTACLES = [
+  { x: 850, width: 88, height: 44 },
+  { x: 1270, width: 100, height: 48 },
+] as const;
+export const APARTMENT_PARAPET = { x: 1260, y: 360, width: 50, height: 320 } as const;
+export const APARTMENT_STEPS = Array.from({ length: 5 }, (_, i) => ({
+  left: 620 + i * 110,
+  top: 700 - (i + 1) * 36,
+}));
+export const UTILITY_LAMP = {
+  min: 480,
+  max: 800,
+  initial: 780,
+  standX: 950,
+  target: 1400,
+  projection: 1.15,
+  tolerance: 25,
+  holdSeconds: 1.35,
+  speed: 115,
+  interactLeft: 820,
+  interactRight: 1100,
+} as const;
+export const UTILITY_SCREEN = { x: 1180, handleX: 1230 } as const;
 export const TROLLEY = {
   startX: 80,
   triggerX: 450,
@@ -128,5 +219,7 @@ export function floorAt(room: RoomId, x: number): number {
   let floor = ROOMS[room].floor;
   if (room === 'shelter-lower')
     for (const step of LOWER_STEPS) if (x >= step.left) floor = step.top;
+  if (room === 'apartment')
+    for (const step of APARTMENT_STEPS) if (x >= step.left) floor = step.top;
   return floor;
 }

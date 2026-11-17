@@ -22,12 +22,12 @@ export class Shadow extends Phaser.GameObjects.Sprite {
     this.setFlipX(s.facing < 0);
     const projecting = s.mode === 'project' || s.mode === 'reach';
     this.setScale(projecting ? 1.72 : 1.55);
-    this.setAlpha(s.mode === 'project' && !model.lamp.on ? 0.08 : 0.79);
+    this.setAlpha(s.mode === 'project' && !model.activeLamp.on ? 0.08 : 0.79);
     if (projecting) {
       this.anims.stop();
       this.setFlipX(false);
       this.setFrame(
-        model.lamp.on && (model.lamp.distance(p.x) < 55 || s.mode === 'reach')
+        model.activeLamp.on && (model.activeLamp.distance(p.x) < 55 || s.mode === 'reach')
           ? POSE.reach
           : POSE.look,
       );
