@@ -9,12 +9,16 @@ import { createRestRoomArt } from './RestRoomArt.ts';
 import { ServicePassageView } from './ServicePassageView.ts';
 import { ResidentialInteriorView } from './ResidentialInteriorView.ts';
 import { GalleryView } from './GalleryView.ts';
+import { UpperRoomView } from './UpperRoomView.ts';
+import { FamilyHomeView } from './FamilyHomeView.ts';
 
 export class RoomView {
   private continuation: ContinuationView;
   private servicePassage: ServicePassageView | null = null;
   private residential: ResidentialInteriorView | null = null;
   private gallery: GalleryView | null = null;
+  private upstairs: UpperRoomView | null = null;
+  private familyHome: FamilyHomeView | null = null;
   private water: Phaser.GameObjects.Rectangle | null = null;
   private veil: Phaser.GameObjects.Rectangle;
   private daniel: Phaser.GameObjects.Sprite | null = null;
@@ -39,7 +43,9 @@ export class RoomView {
       model.room !== 'service-passage' &&
       model.room !== 'apartment' &&
       model.room !== 'utility' &&
-      model.room !== 'gallery'
+      model.room !== 'gallery' &&
+      model.room !== 'upstairs' &&
+      model.room !== 'home'
     ) {
       rect(0, f - 620, room.width, 620, 0x354743);
       for (let x = 0; x < room.width; x += 220) {
@@ -64,7 +70,9 @@ export class RoomView {
       model.room !== 'service-passage' &&
       model.room !== 'apartment' &&
       model.room !== 'utility' &&
-      model.room !== 'gallery'
+      model.room !== 'gallery' &&
+      model.room !== 'upstairs' &&
+      model.room !== 'home'
     ) {
       for (const door of room.doors) {
         if (model.room === 'courtyard' && door.to === 'gallery') continue;
@@ -170,6 +178,8 @@ export class RoomView {
       createRestRoomArt(scene);
       scene.add.image(980, f - 75, 'daniel-rest').setDepth(19);
     }
+    if (model.room === 'upstairs') this.upstairs = new UpperRoomView(scene);
+    if (model.room === 'home') this.familyHome = new FamilyHomeView(scene, model);
     this.veil = rect(0, 0, scene.scale.width, scene.scale.height, 0x000000)
       .setScrollFactor(0)
       .setDepth(100)
@@ -182,6 +192,8 @@ export class RoomView {
     this.servicePassage?.update(m);
     this.residential?.update();
     this.gallery?.update();
+    this.familyHome?.update();
+    this.upstairs?.update(m.marks.has('curtainOpen'), m.time, m.reducedMotion);
     if (this.water) this.water.y = m.waterY;
     this.water?.setVisible(
       m.room === 'shelter-lower' && (m.hazardTime > 2.5 || m.marks.has('flood')),
@@ -220,7 +232,7 @@ export class RoomView {
     }
     this.veil
       .setSize(this.scene.scale.width, this.scene.scale.height)
-      .setAlpha(m.sequence === 'death' ? 0.25 : memory ? 0.12 : 0)
-      .setFillStyle(memory ? 0xa58b55 : 0x000000);
+      .setAlpha(m.sequence === 'death' ? 0.25 : memory || m.sequence === 'grace-memory' ? 0.12 : 0)
+      .setFillStyle(memory || m.sequence === 'grace-memory' ? 0xa58b55 : 0x000000);
   }
 }

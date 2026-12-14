@@ -3,6 +3,7 @@ import { Painter } from './Painter.ts';
 import { ROOMS } from '../data/rooms.ts';
 import { createStaticTexture } from './StaticTexture.ts';
 
+import { CANAL_TURN_X } from '../data/home.ts';
 const WIDTH = ROOMS['residential-lane'].width;
 const CHUNK = 1024;
 
@@ -258,6 +259,33 @@ function paintLane(a: Painter): void {
   a.text('No. 14', 1785, 503, 20, '#d0c5a0', 'Georgia', 'center');
   a.text('MERCER STREET', 1675, 591, 13, '#b2b197');
   a.text('COURTYARD →', 1675, 612, 11, '#989f85');
+  // The footpath turns away from the walking plane, through the rail.
+  const turn = CANAL_TURN_X;
+  a.path(
+    [
+      [turn - 69, 697],
+      [turn - 23, 602],
+      [turn + 17, 602],
+      [turn + 65, 697],
+    ],
+    '#233d40',
+  );
+  for (let i = 0; i < 6; i++)
+    a.line(turn - 25 - i * 7, 612 + i * 15, turn + 20 + i * 7, 612 + i * 15, '#859488', 2);
+  for (const side of [-1, 1]) {
+    a.line(turn + side * 69, 681, turn + side * 27, 580, '#162d31', 5);
+    for (let i = 0; i < 4; i++)
+      a.line(
+        turn + side * (69 - i * 13),
+        681 - i * 31,
+        turn + side * (69 - i * 13),
+        699 - i * 28,
+        '#243d3e',
+        3,
+      );
+  }
+  a.rect(turn - 110, 549, 118, 27, '#314e48', '#a4ab90');
+  a.text('CANAL FOOTPATH', turn - 51, 567, 11, '#d8ceac', 'Georgia', 'center');
   // Ground contact remains exactly y=700. Wet paving extends below that plane.
   const road = c.createLinearGradient(0, 700, 0, 900);
   road.addColorStop(0, '#3d514b');

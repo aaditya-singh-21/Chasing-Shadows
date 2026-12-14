@@ -6,7 +6,7 @@ The playable first chapter uses **TypeScript (strict mode), Phaser 4.2.1, and Vi
 
 AI contributors should start with [AGENTS.md](AGENTS.md) for project context, accepted design decisions, architecture, validation, and handoff instructions.
 
-Chapter Two currently runs from Daniel's farewell through the lane, apartment/utility light puzzle and one short covered-gallery escape to No. 14's rear landing. Press E at the utility's unlocked far door to enter. When the roof warns, run right and jump the two low beams into the stone alcove; wait clear while the canopy settles. Retry restores the gallery entrance with the light puzzle solved. Inspect the braced catch and use E to lower the courtyard stairs, creating a safe return loop. The settled gallery stays traversable. The rear home door is the current development boundary; the family-home interior and Grace discoveries are still planned.
+Chapter Two follows the residential lane through the gallery escape into No. 14's ground floor. Explore the kitchen and sitting area, inspect household details and use E to unbolt the front door from inside; E again exits to the original Mercer Street facade. Rear access remains reversible. At the planning table, E starts a 24-second domestic memory of Grace. Escape/J pause it; after completion, J includes its transcript and E can replay it. Reloading an unfinished memory restores its safe pre-action checkpoint. Go upstairs to explore the workroom. Use E to inspect illustrated objects up close and slide the invitation out of its envelope. Trace the sketch, then walk to the signed canal turn in the residential lane. Reaching the rail opens the full-screen Chapter Two Complete card. After the ending, Keep exploring or Continue lets you revisit the neighbourhood.
 
 ## Run locally
 
@@ -69,15 +69,15 @@ Refinements in v0.2:
 
 Chapter One is complete as a playable prototype. The user reported completing a full playthrough and finding it satisfactory on 2026-11-08. Final art, target-device performance, and the original 10–15 minute pacing target remain unverified.
 
-## Chapter Two direction
+## Chapter Two
 
 Daniel's rest room now has a left-side stair door as well as the farewell-gated upper exit. Use E to return to the dry landing. The lower stairs remain flooded: touching that water opens YOU DIED, and Try again restores the upper landing with discoveries intact. Existing saves remain compatible.
 
 The approved continuation follows Thomas from Daniel's loss toward his family home in a damaged residential district. It develops Grace's personality and their relationship, ending with recognition that she is his fiancée and evidence suggesting she survived the initial disaster and left the neighbourhood. Her current whereabouts and fate remain unknown to Thomas; neither parent's death is confirmed in this chapter.
 
-Chapter Two's first continuation slice is implemented: choose **Continue to Chapter Two** from the Chapter One ending (also offered when continuing a completed save), use E near Daniel to cover him, then take the upper exit into the residential lane. The farewell pauses with gameplay and persists after completion. The lane offers a small optional discovery and a return to Daniel. Its far-end interaction clearly marks the current end of the playable continuation. The apartment, utility puzzle, escape, family home, and Grace discoveries are not implemented yet. Browser evidence and limits are in [docs/verification.md](docs/verification.md).
+To start Chapter Two, choose **Continue to Chapter Two** from the Chapter One ending (also offered when continuing a completed save), use E near Daniel to cover him, then take the upper exit into the residential lane. The farewell pauses with gameplay and persists after completion. The lane offers a small optional discovery and a return to Daniel. The apartment service door leads to the utility light puzzle and the covered gallery. Its escape is the chapter’s only timed danger. Browser evidence and limits are in [docs/verification.md](docs/verification.md).
 
-The [detailed playable-sequence draft](docs/chapter-two-sequence.md) proposes the No. 14 route, puzzles, relationship discoveries, evidence, and checkpoints for review before implementation. Its balance of one short escape and more exploration is user-selected; other execution details remain proposals.
+The [Chapter Two sequence](docs/chapter-two-sequence.md) records the ten playable beats, route and evidence chain.
 
 ## Code structure
 

@@ -18,7 +18,7 @@ export class ChapterModel extends OpeningModel {
   marks = new Set<string>();
   hazardTime = -1;
   sequenceTime = 0;
-  sequence: 'memory' | 'ending' | 'death' | 'farewell' | null = null;
+  sequence: 'memory' | 'ending' | 'death' | 'farewell' | 'grace-memory' | null = null;
   private safe: SaveData | null = null;
   private trolleyCoastTime = -1;
   get trolleyX(): number {
@@ -322,6 +322,26 @@ export class ChapterModel extends OpeningModel {
       : ROOMS[this.room].title;
   }
   override get objective(): string {
+    if (this.sequence === 'grace-memory') return 'A memory of home.';
+    if (this.marks.has('chapterTwoComplete'))
+      return 'Chapter Two complete. Revisit the neighbourhood.';
+    if (this.marks.has('departure')) {
+      if (this.room === 'residential-lane')
+        return 'Walk to the canal rail left of the bicycle alcove.';
+      if (this.room === 'apartment' || this.room === 'utility' || this.room === 'gallery')
+        return 'Go left through the service rooms to the residential lane.';
+      return 'Return through No. 14’s rear landing to the residential lane.';
+    }
+    if (this.room === 'upstairs')
+      return this.marks.has('engaged')
+        ? 'Unfold the sketch on the writing shelf.'
+        : this.marks.has('graceMemory')
+          ? 'Examine the cream envelope on the cutting table.'
+          : 'The paper box looks familiar. Visit the planning table downstairs.';
+    if (this.room === 'home')
+      return this.marks.has('graceMemory')
+        ? 'Grace. I remember her. Explore the house and look toward the upper landing.'
+        : 'Explore the family home. Look at the planning table.';
     if (this.marks.has('chapterTwoStarted') && this.marks.has('stairsLowered')) {
       if (this.room === 'street')
         return 'No. 14 is here. The courtyard service stairs reach its rear landing.';

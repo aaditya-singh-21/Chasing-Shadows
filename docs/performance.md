@@ -1,5 +1,15 @@
 # Runtime performance audit — 2026-11-09
 
+## Upstairs follow-up — 2026-11-21
+
+The isolated Chromium allocation audit passed with six upstairs scene objects. Two static textures add 353,796 source pixels, approximately 1.35 MiB at RGBA8. With all rooms warm the audit counted 73 sources, 23,769,988 pixels and zero retained readback bytes. Six return cycles held the same cache and three skyline references. Existing lane/rest/passage/apartment/utility/gallery/home totals were 6/9/27/20/29/39/30. The production runtime bundle measured 404.2 KiB gzip against the 500 KiB budget. These figures describe allocations and build size. Device FPS remains unmeasured.
+
+## Home follow-up — 2026-11-17
+
+The expanded fixture passes with **30 home scene objects**, 71 registered texture sources, 23,416,192 source pixels and zero retained ImageData readback bytes. It warms the home and revisits it on all six room cycles; source counts/pixels and three skyline references remain stable. Existing lane/rest/passage/apartment/utility/gallery budgets remain 6/9/27/20/29/39. The RGBA8 source-area estimate is **89.33 MiB**, about 5.51 MiB above the previous 83.82 MiB baseline; this is a measured allocation-fixture estimate, not total VRAM/process memory or an FPS claim.
+
+Shared wall/floor/door modules and cached specific props avoid a new full-room panorama. The memory uses only nine generated actor poses and four small props, driven by the existing clock. Actors are allocated only in the home; idle presentation returns early, and no Canvas painting, particles or autonomous tween clock runs per frame. Runtime JavaScript is approximately **400.3 KiB gzip**, within the 500 KiB budget. Cold startup, low-end frame pacing and physical-device memory remain unmeasured.
+
 ## Gallery follow-up — 2026-11-17
 
 The final repeated-room audit passes with 39 gallery objects including the two obstacle bodies, 55 texture sources, 21,972,100 source pixels and zero retained ImageData readback bytes. The warmed cache stays fixed through six gallery/apartment/utility/workshop/street round trips; skyline references remain three. Existing lane/rest/passage/apartment/utility budgets remain 6/9/27/20/29. Source-area RGBA8 estimate is 83.82 MiB, about 5.98 MiB above the preceding 77.84 MiB baseline. This is an explicit art-memory cost, not measured total VRAM or process memory.

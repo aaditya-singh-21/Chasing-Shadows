@@ -41,7 +41,7 @@ export class Shadow extends Phaser.GameObjects.Sprite {
       );
       this.anims.stop();
       this.setFrame(tapping ? POSE.tap : POSE.knock);
-      this.setFlipX(false);
+      this.setFlipX(s.facing < 0);
     } else if (s.mode === 'code') {
       const symbol = ACCESS.sequence[Math.floor(model.access.time / ACCESS.beatSeconds) % 7];
       this.anims.stop();

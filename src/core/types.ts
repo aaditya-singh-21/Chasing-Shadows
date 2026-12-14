@@ -36,6 +36,8 @@ export type RoomId =
   | 'apartment'
   | 'utility'
   | 'gallery'
+  | 'upstairs'
+  | 'home'
   | 'courtyard';
 export interface ChapterState {
   room: RoomId;
@@ -61,7 +63,15 @@ export interface Interaction {
     | 'utility-screen'
     | 'gallery-look'
     | 'landing-catch'
-    | 'home-look'
+    | 'home-front'
+    | 'home-height'
+    | 'home-places'
+    | 'home-chair'
+    | 'grace-memory'
+    | 'curtain'
+    | 'invitation'
+    | 'departure-note'
+    | 'canal-turn'
     | 'travel'
     | 'power'
     | 'tram'
@@ -78,7 +88,9 @@ export type GameEvent =
   | { type: 'start' }
   | { type: 'room' }
   | { type: 'chapter-end' }
-  | { type: 'chapter-two-preview' }
+  | { type: 'family-paper'; value: 'envelope' | 'invitation' | 'note' }
+  | { type: 'inspect-detail'; value: 'height' | 'places' | 'chair' | 'catch' }
+  | { type: 'canal-ending' }
   | { type: 'death'; value: DeathCause }
   | { type: 'sound'; value: SoundId }
   | { type: 'say'; value: { text: string; seconds: number } }

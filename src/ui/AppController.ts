@@ -8,6 +8,10 @@ import { Soundscape } from '../systems/Soundscape.ts';
 import { SaveStore, SETTINGS_KEY, notesFromFlags } from '../systems/SaveStore.ts';
 import { ui, type DialogId } from './dom.ts';
 import { CHAPTER_TWO_NOTES } from '../core/ChapterTwo.ts';
+import { detailViews, envelopeArt } from '../art/ClueCloseups.ts';
+import { HOME_NOTES, DEPARTURE_NOTE, REPAIR_INFERENCE } from '../data/home.ts';
+
+const DETAIL_CAPTIONS = { height: 'homeHeight', places: 'homePlaces', chair: 'homeChair' } as const;
 
 export class AppController {
   private readonly sound = new Soundscape();
@@ -134,8 +138,49 @@ export class AppController {
         ui('next-chapter').hidden = this.model.marks.has('chapterTwoStarted');
         this.openDialog('ending-dialog');
         break;
-      case 'chapter-two-preview':
-        this.openDialog('preview-dialog');
+      case 'inspect-detail': {
+        const key = event.value;
+        const detail = detailViews[key];
+        this.inspect(
+          detail.title,
+          detail.art,
+          key === 'catch' ? CHAPTER_TWO_NOTES.bracedCatch! : HOME_NOTES[DETAIL_CAPTIONS[key]]!,
+        );
+        break;
+      }
+      case 'family-paper': {
+        if (event.value === 'envelope') {
+          const ready = this.model.marks.has('graceMemory');
+          this.inspect(
+            'The cream envelope',
+            envelopeArt,
+            ready
+              ? 'The flap is unsealed. There’s a card inside.'
+              : 'The paper box looks familiar. I should look at the planning table downstairs.',
+            ready,
+          );
+          break;
+        }
+        const invitation = event.value === 'invitation';
+        ui('paper-dialog').classList.toggle('sketch-paper', !invitation);
+        ui('paper-title').textContent = invitation ? 'Thomas & Grace' : 'The way across';
+        ui('paper-inscription').textContent = invitation
+          ? 'Please join us to celebrate our wedding'
+          : DEPARTURE_NOTE;
+        ui('paper-caption').textContent = invitation
+          ? 'A printer’s proof. In the margin, two pencilled ticks beside our names. We were going to be married. Grace… my fiancée.'
+          : this.model.marks.has('departure')
+            ? REPAIR_INFERENCE
+            : this.model.marks.has('bracedCatch')
+              ? 'A pencil line runs from the rear landing to the iron rail. The stair catch is circled twice.'
+              : 'She drew the broken stair catch. I should look at the mounting on the rear landing.';
+        ui('route-trace').hidden =
+          invitation || this.model.marks.has('departure') || !this.model.marks.has('bracedCatch');
+        this.openDialog('paper-dialog');
+        break;
+      }
+      case 'canal-ending':
+        this.openDialog('canal-dialog');
         break;
       case 'room':
         this.scene.clearInput();
@@ -143,6 +188,14 @@ export class AppController {
       case 'start':
         break;
     }
+  }
+
+  private inspect(title: string, art: string, caption: string, envelope = false): void {
+    ui('detail-title').textContent = title;
+    ui('detail-art').innerHTML = art;
+    ui('detail-caption').textContent = caption;
+    ui('open-envelope').hidden = !envelope;
+    this.openDialog('detail-dialog');
   }
 
   private save(checkpoint: SaveData, announce: boolean): void {
@@ -230,6 +283,7 @@ export class AppController {
     });
     const chapterNotes: Record<string, string> = {
       ...CHAPTER_TWO_NOTES,
+      ...HOME_NOTES,
       identity:
         'Thomas · Maintenance. Employee of the Month. The portrait has my face and scarf. I know my name.',
       brother:
@@ -247,9 +301,22 @@ export class AppController {
         entry.className = 'journal-entry';
         const title = document.createElement('h3');
         title.textContent =
-          id === 'chapterComplete' ? 'Daniel' : id === 'brother' ? 'My brother' : 'A fragment';
+          id === 'engaged'
+            ? 'The invitation'
+            : id === 'departure'
+              ? 'Her pencil sketch'
+              : id === 'chapterTwoComplete'
+                ? 'The long way'
+                : id === 'graceMemory'
+                  ? 'A memory of Grace'
+                  : id === 'chapterComplete'
+                    ? 'Daniel'
+                    : id === 'brother'
+                      ? 'My brother'
+                      : 'A fragment';
         const copy = document.createElement('p');
         copy.textContent = text;
+        if (id === 'graceMemory' || id === 'departure') copy.style.whiteSpace = 'pre-line';
         entry.append(title, copy);
         entries.append(entry);
       }
@@ -440,6 +507,15 @@ export class AppController {
         if (!m.paused) ui('world').focus({ preventScroll: true });
       }),
     );
+    ui('open-envelope').addEventListener('click', () => m.chapterTwo.home.openEnvelope());
+    ui('canal-menu').addEventListener('click', () => ui('menu-button').click());
+    ui('route-trace').addEventListener('click', () => {
+      if (m.chapterTwo.home.traceRoute()) {
+        ui('paper-caption').textContent = REPAIR_INFERENCE;
+        ui('route-trace').hidden = true;
+        ui('paper-dialog').querySelector<HTMLButtonElement>('[data-close]')?.focus();
+      }
+    });
     ui('photo-next').addEventListener('click', () => {
       if (this.photoStage === 2) {
         ui('photo-dialog').close();

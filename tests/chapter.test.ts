@@ -18,7 +18,7 @@ function game() {
   return m;
 }
 test('all chapter and continuation rooms have safe destinations', () => {
-  assert.equal(Object.keys(ROOMS).length, 11);
+  assert.equal(Object.keys(ROOMS).length, 13);
   for (const r of Object.values(ROOMS))
     for (const d of r.doors) {
       assert.ok(d.spawn > 0 && d.spawn < ROOMS[d.to].width);
@@ -183,6 +183,8 @@ test('every authored doorway reaches its matching safe destination', () => {
     'galleryEscaped',
     'bracedCatch',
     'stairsLowered',
+    'homeEntered',
+    'frontOpen',
   ]);
   for (const [id, r] of Object.entries(ROOMS))
     for (const d of r.doors) {

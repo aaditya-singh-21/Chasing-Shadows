@@ -19,6 +19,7 @@ import { Player } from '../entities/Player.ts';
 import { Shadow } from '../entities/Shadow.ts';
 import { GameInput } from '../systems/GameInput.ts';
 import { WORLD, OBSTACLES, TRAM, SHUTTER, ACCESS, LAMP, clamp } from '../data/opening.ts';
+import { HOME } from '../data/home.ts';
 
 export class OpeningScene extends Phaser.Scene {
   readonly model: OpeningModel;
@@ -255,8 +256,10 @@ export class OpeningScene extends Phaser.Scene {
     }
     if (active) m.update(dt, m.mode === 'lamp' ? this.controls.axis : 0);
     if (m.room !== roomId) return;
-    this.traveller.setVisible(m.sequence !== 'memory' && m.sequence !== 'farewell');
-    this.silhouette.setVisible(m.sequence !== 'memory');
+    this.traveller.setVisible(
+      m.sequence !== 'memory' && m.sequence !== 'farewell' && m.sequence !== 'grace-memory',
+    );
+    this.silhouette.setVisible(m.sequence !== 'memory' && m.sequence !== 'grace-memory');
     this.silhouette.present(m);
     if (m.sequence === 'ending') {
       this.traveller.anims.stop();
@@ -286,9 +289,11 @@ export class OpeningScene extends Phaser.Scene {
     const desiredX = clamp(
       (m.sequence === 'memory'
         ? 800
-        : m.mode === 'lamp'
-          ? m.activeLamp.tuning.target - w * 0.42
-          : this.traveller.x - (showBrake ? 100 : 0)) -
+        : m.sequence === 'grace-memory'
+          ? HOME.memoryCenter
+          : m.mode === 'lamp'
+            ? m.activeLamp.tuning.target - w * 0.42
+            : this.traveller.x - (showBrake ? 100 : 0)) -
         w * 0.42,
       0,
       Math.max(0, r.width - w),

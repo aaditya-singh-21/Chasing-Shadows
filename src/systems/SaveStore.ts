@@ -1,3 +1,4 @@
+import { HOME } from '../data/home.ts';
 import { ROOMS, floorAt, FLOOD, UTILITY_LAMP, GALLERY, GALLERY_OBSTACLES } from '../data/rooms.ts';
 import type { RoomId } from '../core/types.ts';
 import { LAMP, OBSTACLES, SHUTTER, TRAM, WORLD, ACCESS, clamp } from '../data/opening.ts';
@@ -107,6 +108,16 @@ export function validateSave(value: unknown): SaveData | null {
                   'galleryEscaped',
                   'bracedCatch',
                   'stairsLowered',
+                  'homeEntered',
+                  'homePlaces',
+                  'homeHeight',
+                  'homeChair',
+                  'frontOpen',
+                  'graceMemory',
+                  'engaged',
+                  'departure',
+                  'chapterTwoComplete',
+                  'curtainOpen',
                 ].includes(m),
             ),
           ),
@@ -152,6 +163,33 @@ export function validateSave(value: unknown): SaveData | null {
       }
     if (!marks.includes('bracedCatch') && marks.includes('stairsLowered'))
       marks.splice(marks.indexOf('stairsLowered'), 1);
+    const homeMarks = [
+      'homeEntered',
+      'homePlaces',
+      'homeHeight',
+      'homeChair',
+      'curtainOpen',
+      'frontOpen',
+      'graceMemory',
+    ];
+    if (!marks.includes('galleryEscaped'))
+      for (const id of homeMarks) {
+        const i = marks.indexOf(id);
+        if (i >= 0) marks.splice(i, 1);
+      }
+    if (!marks.includes('homeEntered'))
+      for (const id of homeMarks.slice(1)) {
+        const i = marks.indexOf(id);
+        if (i >= 0) marks.splice(i, 1);
+      }
+    for (const [id, requires] of [
+      ['engaged', ['graceMemory']],
+      ['departure', ['engaged', 'bracedCatch']],
+      ['chapterTwoComplete', ['departure']],
+    ] as const) {
+      const index = marks.indexOf(id);
+      if (index >= 0 && requires.some((mark) => !marks.includes(mark))) marks.splice(index, 1);
+    }
     if (marks.includes('farewell') && c.utility && typeof c.utility === 'object') {
       const u = c.utility as Record<string, unknown>;
       chapter.utility = {
@@ -164,11 +202,20 @@ export function validateSave(value: unknown): SaveData | null {
       };
     }
     if (
-      ['residential-lane', 'apartment', 'utility', 'gallery'].includes(room) &&
+      ['residential-lane', 'apartment', 'utility', 'gallery', 'home', 'upstairs'].includes(room) &&
       !marks.includes('farewell')
     ) {
       chapter.room = marks.includes('chapterComplete') ? 'shelter-rest' : 'shelter-hall';
       position = marks.includes('chapterComplete') ? 800 : 300;
+      chapter.y = 700;
+    }
+    if (chapter.room === 'upstairs' && !marks.includes('homeEntered')) {
+      chapter.room = 'home';
+      position = HOME.upperX;
+    }
+    if (chapter.room === 'home' && !marks.includes('galleryEscaped')) {
+      chapter.room = marks.includes('utilityLatch') ? 'gallery' : 'utility';
+      position = marks.includes('utilityLatch') ? GALLERY.entryX : 1530;
       chapter.y = 700;
     }
     if (chapter.room === 'gallery') {

@@ -154,7 +154,7 @@ test('settled gallery is permanently safe and the braced catch creates a reversi
   assert.equal(n.hazardTime, -1);
   assert.equal(n.sequence, null);
   n.player.x = GALLERY.homeX;
-  assert.equal(n.interaction?.id, 'home-look');
+  assert.equal(n.interaction?.id, 'travel');
 });
 test('gallery saves validate prerequisites, duplicate marks and unsafe obstacle spawns', () => {
   const m = ready(),

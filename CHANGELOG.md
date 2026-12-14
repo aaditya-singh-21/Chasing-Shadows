@@ -8,6 +8,13 @@ Record future changes under **Unreleased** as part of the same work. Use Added, 
 
 ### Added
 
+- Added illustrated close-ups of the family table, height marks, repaired chair and stair catch, plus an envelope the player opens to reveal the invitation. Walking to the canal rail after tracing Grace’s sketch now opens a full-screen chapter ending.
+
+- Completed Chapter Two with an upstairs workroom, an operable curtain overlooking the canal, illustrated wedding and route papers, a repair comparison, and a deliberate ending at the signed lane turn. Existing campaign saves resume at their current discoveries. Completion and further exploration share the v3 checkpoint.
+
+- 2026-11-17: Opened No. 14's ground floor for quiet kitchen/sitting-room exploration, familiar table places, height marks and an old chair repair. The front door unbolts from inside and connects to the original Mercer Street facade; the shadow begins its remembered knock and stops at the already-open door. Rear access remains reversible.
+- Added a pause-safe, replayable 24-second domestic memory: Grace opens a planning box, remedies Thomas's wobbling chair with patterned cloth, and proposes the canal walk while Thomas puts down his tool and sits with her. Thomas recovers her name only. A readable journal transcript persists after completion; unfinished reloads offer the safe table interaction again. Small cached home modules and purpose-painted actor poses retain the visual baseline without new dependencies or loops. The upstairs engagement/departure discoveries and canal ending remain future work, with a labelled boundary at the stairwell.
+
 - 2026-11-17: Added Chapter Two's covered-gallery collapse, with a three-second warning, two low beam jumps, a stone alcove and visible settled aftermath. Retreat resets an unfinished attempt; death/retry/title retain the quiet entrance checkpoint and solved utility puzzle. Completing the collapse permanently makes the return route safe. No additional encounter is introduced.
 - No. 14's rear landing now shows an anonymous bracket/cloth repair across a fractured stair mounting. Thomas notices it during passage; lowering the service stair creates a permanent loop to the existing courtyard and Mercer Street. The home interior and Grace discoveries remain future work, with an explicit boundary at the rear home door. Added encounter/save/shortcut regressions and a 40-object gallery allocation budget. Existing v3 saves gain validated marks without new keys or dependencies.
 

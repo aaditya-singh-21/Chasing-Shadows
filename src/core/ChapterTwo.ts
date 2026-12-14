@@ -2,6 +2,8 @@ import type { ChapterModel } from './ChapterModel.ts';
 import type { Interaction } from './types.ts';
 import { LampPuzzle } from '../systems/Puzzles.ts';
 import { UTILITY_LAMP, UTILITY_SCREEN, GALLERY } from '../data/rooms.ts';
+import { CANAL_TURN_X } from '../data/home.ts';
+import { FamilyHome } from './FamilyHome.ts';
 
 export const FAREWELL_SECONDS = 6;
 export const CHAPTER_TWO_NOTES: Record<string, string> = {
@@ -29,6 +31,7 @@ export const CHAPTER_TWO_NOTES: Record<string, string> = {
 
 /** Pure continuation rules. Rendering and dialog ownership stay outside this module. */
 export class ChapterTwo {
+  readonly home: FamilyHome;
   readonly lamp = new LampPuzzle(UTILITY_LAMP);
   screenOpen = false;
   private settleTime = -1;
@@ -36,8 +39,10 @@ export class ChapterTwo {
   private readonly model: ChapterModel;
   constructor(model: ChapterModel) {
     this.model = model;
+    this.home = new FamilyHome(model);
   }
   resetEncounter(): void {
+    this.home.reset();
     this.settleTime = -1;
     this.settleFrom = 0;
   }
@@ -76,8 +81,17 @@ export class ChapterTwo {
   get interaction(): Interaction | null {
     const m = this.model;
     if (!m.marks.has('chapterTwoStarted')) return null;
+    const home = this.home.interaction;
+    if (home) return home;
     if (m.room === 'shelter-rest' && !m.marks.has('farewell') && Math.abs(m.player.x - 980) < 200)
       return { id: 'farewell', label: 'Cover Daniel' };
+    if (m.room === 'residential-lane' && Math.abs(m.player.x - CANAL_TURN_X) < 90)
+      return {
+        id: 'canal-turn',
+        label: m.marks.has('chapterTwoComplete')
+          ? 'Revisit the chapter ending'
+          : 'Look down the canal footpath',
+      };
     if (m.room === 'residential-lane' && m.player.x > 1710)
       return { id: 'lane-look', label: 'Look toward No. 14' };
     if (m.room === 'utility') {
@@ -101,20 +115,24 @@ export class ChapterTwo {
         return { id: 'landing-catch', label: 'Lower the service stairs' };
       if (Math.abs(m.player.x - GALLERY.catchX) < 65)
         return { id: 'landing-catch', label: 'Examine the braced stair catch' };
-      if (Math.abs(m.player.x - GALLERY.homeX) < 100)
-        return { id: 'home-look', label: 'Look at the rear door of No. 14' };
     }
     return null;
   }
 
   interact(id: string): boolean {
     const m = this.model;
+    if (this.home.interact(id)) return true;
     if (id === 'farewell') {
       m.checkpoint();
       m.sequence = 'farewell';
       m.sequenceTime = 0;
       m.walkTarget = null;
       m.say('');
+      return true;
+    }
+    if (id === 'canal-turn') {
+      if (m.marks.has('chapterTwoComplete')) m.events.emit({ type: 'canal-ending' });
+      else m.say('Past the iron rail, steps wind down to the water.');
       return true;
     }
     if (id === 'lane-look') {
@@ -151,11 +169,7 @@ export class ChapterTwo {
       if (Math.abs(m.player.x - GALLERY.stairsX) < 100 && !m.marks.has('stairsLowered')) {
         this.discover('stairsLowered');
         m.events.emit({ type: 'sound', value: 'gate' });
-      } else m.say(CHAPTER_TWO_NOTES.bracedCatch!, 11);
-      return true;
-    }
-    if (id === 'home-look') {
-      m.events.emit({ type: 'chapter-two-preview' });
+      } else m.events.emit({ type: 'inspect-detail', value: 'catch' });
       return true;
     }
     return false;
@@ -217,6 +231,7 @@ export class ChapterTwo {
 
   update(dt: number, axis = 0): boolean {
     const m = this.model;
+    if (this.home.update(dt)) return true;
     if (m.sequence === 'farewell') {
       m.time += dt;
       m.sequenceTime += dt;
@@ -246,6 +261,18 @@ export class ChapterTwo {
     m.shadow.state.mode = 'follow';
     if (m.room === 'gallery') this.updateGallery(dt);
     if (m.room === 'residential-lane') {
+      if (
+        m.marks.has('departure') &&
+        !m.marks.has('chapterTwoComplete') &&
+        m.player.grounded &&
+        Math.abs(m.player.x - CANAL_TURN_X) < 78
+      ) {
+        m.walkTarget = null;
+        m.marks.add('chapterTwoComplete');
+        m.checkpoint();
+        m.events.emit({ type: 'canal-ending' });
+        return true;
+      }
       if (m.player.x > 700 && m.player.x < 1000) this.discover('laneAlcove');
       if (m.player.x > 1680) this.discover('laneBlocked');
     }

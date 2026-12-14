@@ -1,5 +1,17 @@
 # Architecture and migration decisions
 
+## Upstairs and canal ending — 2026-11-21
+
+`FamilyHome` owns the curtain, recognition and route tracing. `UpperRoomView` paints a static workroom plate and a separate curtain on first entry. Curtain movement uses the model clock and snaps under reduced motion. `ChapterTwo` records the ending on grounded arrival at the lane rail after tracing the sketch. The document dialog pauses gameplay while its trace button submits the decision to the model. The v3 validator checks engagement, repair attribution and completion in order.
+
+## Home ground floor and Grace memory — 2026-11-17
+
+`FamilyHome` is a pure rule module composed by `ChapterTwo`, keeping the growing continuation split by responsibility. `data/home.ts` owns positions, the 24-second memory beats and journal transcript. The twelfth room connects the gallery rear door and the original x4320 Mercer Street facade; the front connection requires inside release. No upstairs room or final evidence is implemented yet.
+
+The `grace-memory` sequence reuses the model's existing pause/physics/checkpoint ownership. Its actors and caption timings use `sequenceTime`; input cannot move the physical player during staging. The fixed memory camera frames both actors. Completion adds a validated `graceMemory` mark once, with replay and a persistent plain-text journal transcript. Snapshot during first play returns the pre-memory checkpoint; during replay it retains already-earned progress. Starting/travelling resets the transient inside-knock gesture. New home marks require completed gallery progress, and memory/front-door milestones additionally require home entry. Existing v3 envelopes and v1/v2 import order are unchanged.
+
+`FamilyHomeView` paints shared room modules and specific kitchen, sitting-room, stairwell and planning props once with `StaticTexture`. `HomeActors` paints only six Grace poses and three Thomas poses, including seated staging. The purpose-painted actors and four memory props exist only in the home and remain hidden outside its sequence. Idle presentation returns early; pause stops all sequence transforms. RoomView omits covered generic scenery and owns the existing warm memory veil. No new loop, network asset or dependency is introduced.
+
 ## Gallery escape and rear landing — 2026-11-17
 
 The eleventh room, `gallery`, includes the rear landing; it does not duplicate the existing courtyard. `rooms.ts` owns warning/speed/safe-floor/settle tuning, the two obstacle bodies and all doors. `ChapterTwo` owns the collapse front and transient settling clock, driven by the existing model update. `ChapterModel.hazardTime` retains the common pause/death/checkpoint policy. Travel/start reset transient encounter state; no new loop or persisted timer is needed. Success requires grounded arrival beyond the canopy plus completed settling. Contact remains lethal during settling; retreat cancels the attempt while the entrance is still physically clear.

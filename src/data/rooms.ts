@@ -1,4 +1,5 @@
 import type { RoomId } from '../core/types.ts';
+import { HOME, UPSTAIRS } from './home.ts';
 export interface Door {
   x: number;
   to: RoomId;
@@ -23,6 +24,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { x: 3980, to: 'shelter-hall', spawn: 180, label: 'Enter shelter', requires: 'shortcut' },
       { x: 4480, to: 'courtyard', spawn: 160, label: 'Enter courtyard' },
       { x: 4850, to: 'courtyard', spawn: 1400, label: 'Take courtyard passage' },
+      { x: 4320, to: 'home', spawn: 220, label: 'Enter No. 14', requires: 'frontOpen' },
     ],
   },
   workshop: {
@@ -132,6 +134,13 @@ export const ROOMS: Record<RoomId, Room> = {
     floor: 700,
     title: 'Covered gallery · No. 14 rear approach',
     doors: [
+      {
+        x: 2490,
+        to: 'home',
+        spawn: 2070,
+        label: 'Enter the family home',
+        requires: 'galleryEscaped',
+      },
       { x: 100, to: 'utility', spawn: 1530, label: 'Return to utility room' },
       {
         x: 2200,
@@ -140,6 +149,33 @@ export const ROOMS: Record<RoomId, Room> = {
         label: 'Descend the service stairs',
         requires: 'stairsLowered',
       },
+    ],
+  },
+  upstairs: {
+    width: 1536,
+    floor: HOME.floor,
+    title: 'No. 14 · upstairs workroom',
+    doors: [{ x: UPSTAIRS.stairs, to: 'home', spawn: HOME.upperX, label: 'Go back downstairs' }],
+  },
+  home: {
+    width: 2300,
+    floor: HOME.floor,
+    title: 'No. 14 · family home',
+    doors: [
+      {
+        x: HOME.upperX,
+        to: 'upstairs',
+        spawn: UPSTAIRS.stairs + 60,
+        label: 'Go upstairs',
+      },
+      {
+        x: HOME.frontX,
+        to: 'street',
+        spawn: 4320,
+        label: 'Step onto Mercer Street',
+        requires: 'frontOpen',
+      },
+      { x: HOME.rearX, to: 'gallery', spawn: 2390, label: 'Return to the rear landing' },
     ],
   },
   courtyard: {

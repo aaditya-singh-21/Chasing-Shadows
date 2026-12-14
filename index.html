@@ -87,7 +87,7 @@
           <span>AN EMPTY CITY. A FAMILIAR STRANGER.</span
           ><button class="text-button" id="title-controls">
             How to play <span aria-hidden="true">↗</span></button
-          ><span class="version">CHAPTER ONE · v0.2</span>
+          ><span class="version">CHAPTERS I &amp; II · v0.2</span>
         </footer>
       </section>
 
@@ -284,16 +284,84 @@
         <p class="quiet-note">Your discoveries and checkpoint are saved on this device.</p>
       </dialog>
       <div id="screen-reader-status" class="sr-only" role="status" aria-live="polite"></div>
-      <dialog id="preview-dialog" class="modal" aria-labelledby="preview-title">
-        <p class="eyebrow">CHAPTER TWO · IN DEVELOPMENT</p>
-        <h2 id="preview-title">The way home</h2>
-        <p>No. 14. The rear landing is intact, and the courtyard stairs are usable.</p>
-        <p>
-          This is the current end of the playable continuation. The family home and its discoveries
-          are still being built. Your checkpoint is saved. You can return through the settled
-          gallery or lower the service stairs to explore the familiar courtyard and Mercer Street.
-        </p>
-        <button class="primary-button" data-close>Stay on the rear landing</button>
+      <dialog id="detail-dialog" class="modal photo-modal" aria-labelledby="detail-title">
+        <h2 id="detail-title"></h2>
+        <div id="detail-art" class="detail-art"></div>
+        <p id="detail-caption"></p>
+        <button id="open-envelope" class="primary-button">Slide out the invitation</button>
+        <button class="secondary-button" data-close>Step back</button>
+      </dialog>
+      <dialog id="paper-dialog" class="modal" aria-labelledby="paper-title">
+        <div class="family-paper">
+          <span class="proof-mark">PRINTER’S PROOF</span>
+          <h2 id="paper-title"></h2>
+          <p id="paper-inscription"></p>
+          <svg
+            class="route-drawing"
+            viewBox="0 0 320 84"
+            role="img"
+            aria-label="Sketch from the rear landing through the gallery and apartments to the iron rail by the canal"
+          >
+            <g fill="none" stroke="currentColor">
+              <path d="M5 22h25v24H5z M39 20h57v12H39z M110 20h34v24h-34z M154 25h25v19h-25z" />
+              <path d="M267 2q-40 37 43 80 M274 2q-38 37 43 80" stroke-width="4" />
+              <path d="M18 45v11l117-3 58 7 33-22 30-3" stroke-dasharray="5 3" stroke-width="2" />
+              <circle cx="18" cy="46" r="9" />
+              <path d="m248 31 9 4-7 6" />
+            </g>
+            <g fill="currentColor" font-size="10" font-family="Georgia">
+              <text x="3" y="76">No. 14</text>
+              <text x="93" y="76">apartments</text>
+              <text x="204" y="23">iron rail</text>
+            </g>
+          </svg>
+        </div>
+        <p id="paper-caption" aria-live="polite"></p>
+        <button class="primary-button" id="route-trace">
+          Trace her route from the repaired catch
+        </button>
+        <button class="secondary-button" data-close>Put the paper down</button>
+      </dialog>
+      <dialog
+        id="canal-dialog"
+        class="modal ending-modal canal-ending"
+        aria-labelledby="canal-title"
+      >
+        <div class="canal-end-content">
+          <svg class="canal-end-view" viewBox="0 0 560 168" aria-hidden="true">
+            <defs>
+              <linearGradient id="canal-dusk" x2="0" y2="1">
+                <stop stop-color="#273e47" />
+                <stop offset=".53" stop-color="#8b9380" />
+                <stop offset="1" stop-color="#2a4548" />
+              </linearGradient>
+            </defs>
+            <rect width="560" height="168" fill="url(#canal-dusk)" />
+            <path
+              d="M0 89V48l36-8 15 16 31 1 19-21 30 19 47 3 13 31 19 9 77-1v12H0zm560 18h-90l-51-20-27 9-17-20 42-3 5-25 29-18 40 25 29-4 10-21 30 6z"
+              fill="#293e3e"
+            />
+            <path d="M0 95h560v14H0z" fill="#334947" />
+            <path d="M0 109h148v35h34q19-29 98-29t98 29h34v-35h148" fill="#233838" />
+            <path
+              d="M31 88h498M42 88v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9m32-9v9"
+              stroke="#213538"
+              stroke-width="3"
+            />
+            <path
+              d="M195 137h51m59-7h31m-86 15h72m-107 10h26m88 0h42m-156 8h90"
+              stroke="#9eaa8b"
+              opacity=".35"
+              stroke-width="2"
+            />
+            <path d="M0 121l106 26v21H0zm560 0-108 26v21h108z" fill="#192c33" />
+          </svg>
+          <h2 id="canal-title">Chapter Two Complete</h2>
+          <p class="eyebrow">THE LONG WAY</p>
+          <p class="ending-question">“I don’t know how far you got, Grace. I can start here.”</p>
+          <button class="primary-button" data-close>Keep exploring</button>
+          <button class="text-button" id="canal-menu">Return to title</button>
+        </div>
       </dialog>
       <p id="fatal-error" class="fatal-error" hidden></p>
     </main>

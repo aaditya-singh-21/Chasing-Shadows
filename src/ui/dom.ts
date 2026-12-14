@@ -1,7 +1,18 @@
 interface Elements {
   'chapter-marker': HTMLElement;
   'next-chapter': HTMLButtonElement;
-  'preview-dialog': HTMLDialogElement;
+  'detail-dialog': HTMLDialogElement;
+  'detail-title': HTMLElement;
+  'detail-art': HTMLElement;
+  'detail-caption': HTMLElement;
+  'open-envelope': HTMLButtonElement;
+  'canal-menu': HTMLButtonElement;
+  'paper-dialog': HTMLDialogElement;
+  'paper-title': HTMLElement;
+  'paper-inscription': HTMLElement;
+  'paper-caption': HTMLElement;
+  'route-trace': HTMLButtonElement;
+  'canal-dialog': HTMLDialogElement;
   'death-dialog': HTMLDialogElement;
   'death-reason': HTMLElement;
   'death-checkpoint': HTMLElement;
@@ -61,7 +72,9 @@ interface Elements {
 }
 
 export type DialogId =
-  | 'preview-dialog'
+  | 'detail-dialog'
+  | 'paper-dialog'
+  | 'canal-dialog'
   | 'pause-dialog'
   | 'help-dialog'
   | 'journal-dialog'
